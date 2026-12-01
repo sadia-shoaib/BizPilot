@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Sign in to BizPilot — your AI business operations manager.">
+  <title>Sign in · BizPilot</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M10 22V10l6 4 6-4v12' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css" rel="stylesheet">
+  <link href="css/theme.css" rel="stylesheet">
+</head>
+<body class="auth-page">
+
+  <div class="auth-shell">
+    <aside class="auth-side">
+      <a href="/" style="position:relative;display:flex;align-items:center;gap:11px;text-decoration:none;width:max-content">
+        <div class="brand-logo"><i data-lucide="sparkles"></i></div>
+        <div>
+          <div class="brand-name">BizPilot</div>
+          <div class="brand-sub">AI Operations</div>
+        </div>
+      </a>
+      <h2>Run your canteen<br><span class="grad">on autopilot.</span></h2>
+      <p class="lede">Five cooperating agents watch sales, stock, suppliers and customers — then coordinate real workflows that keep your operation healthy. You stay in control of every purchase.</p>
+      <div class="auth-points">
+        <div class="auth-point">
+          <span class="ap-icon"><i data-lucide="workflow"></i></span>
+          <div><b>Demand → procurement, end to end</b><span>Forecasts trigger stock checks and draft purchase orders for your approval.</span></div>
+        </div>
+        <div class="auth-point">
+          <span class="ap-icon"><i data-lucide="shield-check"></i></span>
+          <div><b>Human approval on money</b><span>Purchases and payments never execute without an owner decision.</span></div>
+        </div>
+        <div class="auth-point">
+          <span class="ap-icon"><i data-lucide="database"></i></span>
+          <div><b>Real data, no mock screens</b><span>Every chart, alert and agent action is backed by recorded database transactions.</span></div>
+        </div>
+      </div>
+      <div class="quote">University canteen demo workspace · seeded deterministically · AI runs in labelled demo mode unless an API key is configured.</div>
+    </aside>
+
+    <main class="auth-main">
+      <div class="auth-card">
+        <div class="brand-row">
+          <div class="brand-logo" style="width:38px;height:38px"><i data-lucide="sparkles"></i></div>
+          <div>
+            <div class="brand-name" style="color:var(--heading)">BizPilot</div>
+            <div class="brand-sub" style="color:var(--muted)">AI Operations</div>
+          </div>
+        </div>
+
+        <h1 id="authTitle">Welcome back</h1>
+        <p class="sub" id="authSub">Sign in to your operations workspace.</p>
+
+        <div class="auth-tabs" role="tablist">
+          <button type="button" data-tab="login" class="active">Sign in</button>
+          <button type="button" data-tab="register">Create account</button>
+        </div>
+
+        <div id="authError" class="error-box hidden" style="margin-bottom:14px"></div>
+
+        <form class="auth-form" id="loginForm" novalidate>
+          <div class="field">
+            <label for="loginEmail">Email</label>
+            <input class="input" id="loginEmail" type="email" autocomplete="username" placeholder="you@bizpilot.app" required>
+          </div>
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <div class="pw-field">
+              <input class="input" id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••" required>
+              <button type="button" class="pw-toggle" data-pw="loginPassword" aria-label="Show password"><i data-lucide="eye"></i></button>
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit" id="loginSubmit" style="justify-content:center">Sign in <i data-lucide="arrow-right"></i></button>
+        </form>
+
+        <form class="auth-form hidden" id="registerForm" novalidate>
+          <div class="field">
+            <label for="regName">Full name</label>
+            <input class="input" id="regName" type="text" autocomplete="name" placeholder="Your name" required>
+          </div>
+          <div class="field">
+            <label for="regEmail">Email</label>
+            <input class="input" id="regEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+          </div>
+          <div class="field">
+            <label for="regPhone">Phone <span class="muted" style="font-weight:500">(optional)</span></label>
+            <input class="input" id="regPhone" type="tel" autocomplete="tel" placeholder="+92 3xx xxxxxxx">
+          </div>
+          <div class="field">
+            <label for="regPassword">Password</label>
+            <div class="pw-field">
+              <input class="input" id="regPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters" required minlength="8">
+              <button type="button" class="pw-toggle" data-pw="regPassword" aria-label="Show password"><i data-lucide="eye"></i></button>
+            </div>
+            <span class="hint">New accounts are created as customers and can order from the canteen menu.</span>
+          </div>
+          <button class="btn btn-primary" type="submit" id="registerSubmit" style="justify-content:center">Create account <i data-lucide="arrow-right"></i></button>
+        </form>
+
+        <div class="demo-creds">
+          <div class="dc-title"><i data-lucide="key-round"></i> Demo accounts — one click to sign in</div>
+          <div class="demo-grid">
+            <button type="button" class="demo-btn" data-email="admin@bizpilot.app" data-password="Admin123!">
+              <b>Owner · Admin</b><span>admin@bizpilot.app</span>
+            </button>
+            <button type="button" class="demo-btn" data-email="manager@bizpilot.app" data-password="Manager123!">
+              <b>Manager</b><span>manager@bizpilot.app</span>
+            </button>
+            <button type="button" class="demo-btn" data-email="staff@bizpilot.app" data-password="Staff123!">
+              <b>Staff · POS</b><span>staff@bizpilot.app</span>
+            </button>
+            <button type="button" class="demo-btn" data-email="customer@bizpilot.app" data-password="Customer123!">
+              <b>Customer</b><span>customer@bizpilot.app</span>
+            </button>
+          </div>
+        </div>
+
+        <p class="tiny muted mt-16" style="text-align:center">
+          <a href="/" style="color:var(--primary);font-weight:700">← Back to the landing page</a>
+        </p>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/ui.js"></script>
+  <script>
+    (function () {
+      "use strict";
+      const Api = window.BizApi;
+      const UI = window.BizUI;
+
+      const theme = localStorage.getItem("bizpilot.theme");
+      if (theme) document.documentElement.dataset.theme = theme;
+
+      if (Api.isAuthenticated()) {
+        window.location.replace("/dashboard");
+        return;
+      }
+
+      if (window.lucide) window.lucide.createIcons({ attrs: { "stroke-width": 2 } });
+
+      if (new URLSearchParams(window.location.search).get("reset") === "1") {
+        UI.toast("Demo data was reset — sign in again to continue.", "info");
+      }
+
+      const errorBox = document.getElementById("authError");
+      function showError(message) {
+        errorBox.innerHTML = UI.esc(message);
+        errorBox.classList.remove("hidden");
+      }
+      function clearError() {
+        errorBox.classList.add("hidden");
+        errorBox.innerHTML = "";
+      }
+
+      const tabs = document.querySelectorAll(".auth-tabs button");
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+      const title = document.getElementById("authTitle");
+      const sub = document.getElementById("authSub");
+      tabs.forEach((tab) =>
+        tab.addEventListener("click", () => {
+          tabs.forEach((t) => t.classList.toggle("active", t === tab));
+          const isLogin = tab.dataset.tab === "login";
+          loginForm.classList.toggle("hidden", !isLogin);
+          registerForm.classList.toggle("hidden", isLogin);
+          title.textContent = isLogin ? "Welcome back" : "Create your account";
+          sub.textContent = isLogin ? "Sign in to your operations workspace." : "Order from the canteen and track your history.";
+          clearError();
+        })
+      );
+
+      document.querySelectorAll(".pw-toggle").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          const input = document.getElementById(btn.dataset.pw);
+          const showing = input.type === "text";
+          input.type = showing ? "password" : "text";
+          btn.style.color = showing ? "" : "var(--primary)";
+        })
+      );
+
+      function finish(tokenResponse) {
+        Api.setSession(tokenResponse.access_token, tokenResponse.user);
+        UI.toast("Welcome, " + tokenResponse.user.full_name.split(" ")[0] + "!", "success");
+        setTimeout(() => window.location.replace("/dashboard"), 350);
+      }
+
+      async function submitLogin(email, password, button) {
+        clearError();
+        button.disabled = true;
+        const original = button.innerHTML;
+        button.innerHTML = "Signing in…";
+        try {
+          const result = await Api.post("/api/auth/login", { email: email.trim(), password });
+          finish(result);
+        } catch (err) {
+          showError(err.status === 429 ? err.message : err.message || "Unable to sign in.");
+          button.disabled = false;
+          button.innerHTML = original;
+          if (window.lucide) window.lucide.createIcons({ attrs: { "stroke-width": 2 } });
+        }
+      }
+
+      loginForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const email = document.getElementById("loginEmail").value;
+        const password = document.getElementById("loginPassword").value;
+        if (!email || !password) {
+          showError("Enter your email and password.");
+          return;
+        }
+        submitLogin(email, password, document.getElementById("loginSubmit"));
+      });
+
+      registerForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearError();
+        const payload = {
+          full_name: document.getElementById("regName").value.trim(),
+          email: document.getElementById("regEmail").value.trim(),
+          phone: document.getElementById("regPhone").value.trim() || null,
+          password: document.getElementById("regPassword").value,
+        };
+        if (payload.full_name.length < 2) return showError("Enter your full name.");
+        if (!payload.email) return showError("Enter your email address.");
+        if (payload.password.length < 8) return showError("Passwords need at least 8 characters.");
+        const button = document.getElementById("registerSubmit");
+        button.disabled = true;
+        button.innerHTML = "Creating account…";
+        try {
+          const result = await Api.post("/api/auth/register", payload);
+          finish(result);
+        } catch (err) {
+          showError(err.message || "Unable to create the account.");
+          button.disabled = false;
+          button.innerHTML = 'Create account <i data-lucide="arrow-right"></i>';
+          if (window.lucide) window.lucide.createIcons({ attrs: { "stroke-width": 2 } });
+        }
+      });
+
+      document.querySelectorAll(".demo-btn").forEach((btn) =>
+        btn.addEventListener("click", () => {
+          document.getElementById("loginEmail").value = btn.dataset.email;
+          document.getElementById("loginPassword").value = btn.dataset.password;
+          submitLogin(btn.dataset.email, btn.dataset.password, document.getElementById("loginSubmit"));
+        })
+      );
+    })();
+  </script>
+</body>
+</html>
