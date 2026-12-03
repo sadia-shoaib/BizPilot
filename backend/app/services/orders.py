@@ -64,9 +64,7 @@ def create_order(db: Session, payload: OrderCreate, user: User) -> Order:
     discount = money(min(payload.discount or 0, subtotal * 0.5))
     total = money(subtotal - discount)
 
-    customer_name = payload.customer_name or (user.full_name if user.role_name == "customer" else "Walk-in customer")
-    customer_id = payload.customer_id
-    if customer_id is None and user.role_name == "customer":
+    if user.role_name == "customer":
         customer = db.query(Customer).filter(Customer.user_id == user.id).first()
         if customer is None:
             customer = Customer(user_id=user.id, name=user.full_name, email=user.email, phone=user.phone)
@@ -74,6 +72,9 @@ def create_order(db: Session, payload: OrderCreate, user: User) -> Order:
             db.flush()
         customer_id = customer.id
         customer_name = customer.name
+    else:
+        customer_name = payload.customer_name or "Walk-in customer"
+        customer_id = payload.customer_id
 
     order = Order(
         order_number=generate_reference("ORD"),

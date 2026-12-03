@@ -787,6 +787,8 @@ def seed_all(db: Session) -> dict:
 
 
 def seed_if_empty() -> bool:
+    import app.models  # noqa: F401
+    Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
         if db.query(User).count() > 0:

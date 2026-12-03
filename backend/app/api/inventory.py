@@ -40,7 +40,7 @@ def _movement_dict(movement) -> dict:
 def list_inventory(
     low_only: bool = False,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles("admin", "manager", "staff")),
 ):
     query = db.query(Ingredient).filter(Ingredient.is_active.is_(True))
     if low_only:
@@ -49,7 +49,10 @@ def list_inventory(
 
 
 @router.get("/alerts")
-def alerts(db: Session = Depends(get_db), _: User = Depends(get_current_user)):
+def alerts(
+    db: Session = Depends(get_db),
+    _: User = Depends(require_roles("admin", "manager", "staff")),
+):
     low = inventory_service.low_stock_items(db)
     expiring = inventory_service.expiring_items(db, within_days=5)
     return {
@@ -84,7 +87,7 @@ def movements(
     movement_type: Optional[str] = None,
     limit: int = Query(default=50, ge=1, le=300),
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles("admin", "manager", "staff")),
 ):
     from app.models.inventory import InventoryMovement
 

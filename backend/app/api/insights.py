@@ -24,7 +24,7 @@ def list_recommendations(
     priority: Optional[str] = None,
     limit: int = Query(default=100, ge=1, le=300),
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles("admin", "manager", "staff")),
 ):
     query = db.query(AIRecommendation)
     if status and status != "all":
@@ -66,7 +66,7 @@ def list_forecasts(
     forecast_date: Optional[date] = None,
     days_ahead: int = Query(default=1, ge=1, le=14),
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles("admin", "manager", "staff")),
 ):
     target = forecast_date or (date.today() + timedelta(days=days_ahead))
     rows = (
@@ -96,7 +96,7 @@ def list_forecasts(
 def forecast_accuracy(
     days: int = Query(default=14, ge=1, le=90),
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles("admin", "manager")),
 ):
     cutoff = date.today() - timedelta(days=days)
     rows = (

@@ -43,6 +43,7 @@ class Tool:
     handler: Callable[..., dict]
     scopes: tuple = ("assistant", "workflow")
     financial: bool = False
+    allowed_roles: tuple = ("admin", "manager")
 
 
 def _summarise(text: str, limit: int = 300) -> str:
@@ -287,6 +288,13 @@ def tool_order_status(db: Session, ctx: ToolContext, order_number: str) -> dict:
     order = db.query(Order).filter(Order.order_number.ilike(f"%{order_number}%")).first()
     if order is None:
         raise ToolError(f"Order '{order_number}' not found")
+    if ctx.role == "customer" and ctx.user:
+        belongs_to_user = (
+            order.created_by == ctx.user.id
+            or (order.customer and order.customer.user_id == ctx.user.id)
+        )
+        if not belongs_to_user:
+            raise ToolError(f"Order '{order_number}' not found")
     return {
         "order_number": order.order_number,
         "status": order.status,
@@ -407,6 +415,9 @@ TOOLS: Dict[str, Tool] = {
         "Revenue, costs and profit totals for the last N days.",
         {"type": "object", "properties": {"days": {"type": "integer", "default": 30}}},
         tool_sales_summary,
+        scopes=("assistant", "workflow"),
+        financial=True,
+        allowed_roles=("admin", "manager"),
     ),
     "get_product_sales": Tool(
         "get_product_sales",
@@ -416,6 +427,9 @@ TOOLS: Dict[str, Tool] = {
             "properties": {"days": {"type": "integer", "default": 7}, "limit": {"type": "integer", "default": 10}},
         },
         tool_product_sales,
+        scopes=("assistant", "workflow"),
+        financial=False,
+        allowed_roles=("admin", "manager"),
     ),
     "get_demand_forecast": Tool(
         "get_demand_forecast",
@@ -428,19 +442,27 @@ TOOLS: Dict[str, Tool] = {
             },
         },
         tool_forecast,
-        scopes=("assistant", "workflow", "customer"),
+        scopes=("assistant", "workflow"),
+        financial=False,
+        allowed_roles=("admin", "manager", "staff"),
     ),
     "get_inventory_status": Tool(
         "get_inventory_status",
         "Current ingredient stock levels, optionally only low-stock items.",
         {"type": "object", "properties": {"low_only": {"type": "boolean", "default": False}}},
         tool_inventory_status,
+        scopes=("assistant", "workflow"),
+        financial=False,
+        allowed_roles=("admin", "manager", "staff"),
     ),
     "get_expiring_ingredients": Tool(
         "get_expiring_ingredients",
         "Ingredients approaching their expiry date.",
         {"type": "object", "properties": {"days": {"type": "integer", "default": 5}}},
         tool_expiring,
+        scopes=("assistant", "workflow"),
+        financial=False,
+        allowed_roles=("admin", "manager", "staff"),
     ),
     "compare_suppliers": Tool(
         "compare_suppliers",
@@ -455,7 +477,8 @@ TOOLS: Dict[str, Tool] = {
         },
         tool_compare_suppliers,
         scopes=("assistant", "workflow"),
-        financial=True,
+        financial=False,
+        allowed_roles=("admin", "manager", "staff"),
     ),
     "get_pending_purchases": Tool(
         "get_pending_purchases",
@@ -463,6 +486,8 @@ TOOLS: Dict[str, Tool] = {
         {"type": "object", "properties": {}},
         tool_pending_purchases,
         scopes=("assistant", "workflow"),
+        financial=True,
+        allowed_roles=("admin", "manager"),
     ),
     "create_purchase_order": Tool(
         "create_purchase_order",
@@ -490,6 +515,7 @@ TOOLS: Dict[str, Tool] = {
         tool_create_purchase_order,
         scopes=("workflow", "assistant"),
         financial=True,
+        allowed_roles=("admin", "manager"),
     ),
     "get_menu": Tool(
         "get_menu",
@@ -497,6 +523,8 @@ TOOLS: Dict[str, Tool] = {
         {"type": "object", "properties": {"category": {"type": "string"}}},
         tool_menu,
         scopes=("assistant", "workflow", "customer"),
+        financial=False,
+        allowed_roles=("admin", "manager", "staff", "customer"),
     ),
     "check_availability": Tool(
         "check_availability",
@@ -508,6 +536,8 @@ TOOLS: Dict[str, Tool] = {
         },
         tool_check_availability,
         scopes=("assistant", "workflow", "customer"),
+        financial=False,
+        allowed_roles=("admin", "manager", "staff", "customer"),
     ),
     "get_recent_orders": Tool(
         "get_recent_orders",
@@ -517,6 +547,9 @@ TOOLS: Dict[str, Tool] = {
             "properties": {"limit": {"type": "integer", "default": 10}, "status": {"type": "string"}},
         },
         tool_recent_orders,
+        scopes=("assistant", "workflow"),
+        financial=False,
+        allowed_roles=("admin", "manager", "staff"),
     ),
     "get_order_status": Tool(
         "get_order_status",
@@ -528,6 +561,8 @@ TOOLS: Dict[str, Tool] = {
         },
         tool_order_status,
         scopes=("assistant", "workflow", "customer"),
+        financial=False,
+        allowed_roles=("admin", "manager", "staff", "customer"),
     ),
     "place_order": Tool(
         "place_order",
@@ -552,30 +587,43 @@ TOOLS: Dict[str, Tool] = {
         tool_place_customer_order,
         scopes=("customer",),
         financial=True,
+        allowed_roles=("admin", "manager", "staff", "customer"),
     ),
     "get_financials": Tool(
         "get_financials",
         "Financial summary including revenue, expenses and wastage.",
         {"type": "object", "properties": {"days": {"type": "integer", "default": 30}}},
         tool_financials,
+        scopes=("assistant", "workflow"),
+        financial=True,
+        allowed_roles=("admin", "manager"),
     ),
     "get_wastage": Tool(
         "get_wastage",
         "Wastage quantity and value for the last N days.",
         {"type": "object", "properties": {"days": {"type": "integer", "default": 7}}},
         tool_wastage,
+        scopes=("assistant", "workflow"),
+        financial=True,
+        allowed_roles=("admin", "manager"),
     ),
     "get_suppliers": Tool(
         "get_suppliers",
         "List active suppliers and the ingredients they supply.",
         {"type": "object", "properties": {}},
         tool_suppliers,
+        scopes=("assistant", "workflow"),
+        financial=False,
+        allowed_roles=("admin", "manager", "staff"),
     ),
     "get_recommendations": Tool(
         "get_recommendations",
         "Current AI recommendations and their status.",
         {"type": "object", "properties": {"status": {"type": "string", "default": "open"}}},
         tool_recommendations,
+        scopes=("assistant", "workflow"),
+        financial=False,
+        allowed_roles=("admin", "manager", "staff"),
     ),
     "search_menu": Tool(
         "search_menu",
@@ -583,18 +631,23 @@ TOOLS: Dict[str, Tool] = {
         {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]},
         tool_menu_search,
         scopes=("assistant", "workflow", "customer"),
+        financial=False,
+        allowed_roles=("admin", "manager", "staff", "customer"),
     ),
 }
 
 
-def tools_for(channel: str) -> List[Tool]:
-    return [tool for tool in TOOLS.values() if channel in tool.scopes]
+def tools_for(channel: str, role: Optional[str] = None) -> List[Tool]:
+    results = [tool for tool in TOOLS.values() if channel in tool.scopes]
+    if role:
+        results = [tool for tool in results if role == "admin" or role in tool.allowed_roles]
+    return results
 
 
-def tool_schemas(channel: str) -> List[dict]:
+def tool_schemas(channel: str, role: Optional[str] = None) -> List[dict]:
     return [
         {"name": t.name, "description": t.description, "parameters": t.parameters}
-        for t in tools_for(channel)
+        for t in tools_for(channel, role)
     ]
 
 
@@ -604,8 +657,12 @@ def execute_tool(db: Session, name: str, arguments: Dict[str, Any], ctx: ToolCon
         raise ToolError(f"Unknown tool '{name}'")
     if ctx.channel not in tool.scopes:
         raise ToolError(f"Tool '{name}' is not available in this channel")
+    if ctx.role != "admin" and ctx.role not in tool.allowed_roles:
+        raise ToolError(f"Tool '{name}' is not permitted for role '{ctx.role}'")
     if tool.financial and ctx.channel == "customer":
         raise ToolError("Financial tools are not available to customers")
+    if tool.financial and ctx.role not in ("admin", "manager") and tool.name != "place_order":
+        raise ToolError(f"Financial tool '{name}' requires management permissions")
     try:
         return tool.handler(db, ctx, **arguments)
     except TypeError as exc:

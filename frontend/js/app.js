@@ -7,7 +7,7 @@
   const Views = (window.BizViews = window.BizViews || {});
 
   const ROUTES = [
-    { id: "overview", label: "Overview", icon: "layout-dashboard", roles: ["admin", "manager"], group: "Workspace", view: "overview" },
+    { id: "overview", label: "Overview", icon: "layout-dashboard", roles: ["admin", "manager", "staff", "customer"], group: "Workspace", view: "overview" },
     { id: "sales", label: "Sales & Orders", icon: "shopping-cart", roles: ["admin", "manager", "staff"], group: "Workspace", view: "sales" },
     { id: "menu", label: "Menu", icon: "utensils-crossed", roles: ["admin", "manager", "staff", "customer"], group: "Workspace", view: "menu" },
     { id: "inventory", label: "Inventory", icon: "boxes", roles: ["admin", "manager", "staff"], group: "Workspace", view: "inventory" },
@@ -220,8 +220,6 @@
   }
 
   function defaultRoute() {
-    if (App.role === "customer") return "menu";
-    if (App.role === "staff") return "sales";
     return "overview";
   }
 

@@ -1,17 +1,26 @@
 from app.schemas.ai import (  # noqa: F401
     ActivityOut,
     AgentInfo,
+    AgentMessagePayload,
+    ApprovalDetails,
     ApprovalOut,
     ChatRequest,
     ChatResponse,
     ChatTurn,
     ForecastOut,
+    GoalUnderstanding,
+    PlanStep,
     RecommendationAction,
     RecommendationOut,
     ReseedRequest,
     SettingsUpdate,
+    StepEvaluation,
+    SupervisoryPlan,
+    SupervisoryWorkflowOut,
+    SupervisoryWorkflowStateSchema,
     ToolTrace,
     WorkflowOut,
+    WorkflowResumeRequest,
     WorkflowRunRequest,
 )
 from app.schemas.auth import (  # noqa: F401
@@ -62,3 +71,10 @@ from app.schemas.procurement import (  # noqa: F401
     SupplierProductIn,
     SupplierProductOut,
 )
+from app.schemas.dashboard import (  # noqa: F401
+    AdminDashboardOut,
+    ManagerDashboardOut,
+    StaffDashboardOut,
+    CustomerDashboardOut,
+)
+

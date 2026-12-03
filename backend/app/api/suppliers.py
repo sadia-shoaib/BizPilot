@@ -49,7 +49,7 @@ def serialize_supplier(supplier: Supplier) -> dict:
 def list_suppliers(
     include_inactive: bool = False,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles("admin", "manager", "staff")),
 ):
     query = db.query(Supplier)
     if not include_inactive:
@@ -62,7 +62,7 @@ def compare_suppliers(
     ingredient_id: int,
     quantity: float,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles("admin", "manager", "staff")),
 ):
     try:
         return procurement_service.compare_suppliers(db, ingredient_id, quantity)

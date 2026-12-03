@@ -100,18 +100,70 @@ def can_view_finance(user: User) -> bool:
     return user.role_name in {"admin", "manager"}
 
 
-ROLE_PERMISSIONS: dict[str, Iterable[str]] = {
-    "admin": ["*"],
-    "manager": [
+ROLE_PERMISSIONS: dict[str, set[str]] = {
+    "admin": {"*"},
+    "manager": {
         "orders:manage",
+        "orders:view",
         "inventory:manage",
+        "inventory:view",
+        "inventory:adjust",
         "suppliers:manage",
+        "suppliers:view",
         "procurement:manage",
+        "procurement:view",
+        "procurement:approve",
         "insights:review",
+        "insights:view",
         "reports:view",
+        "reports:export",
         "finance:view",
         "agents:run",
-    ],
-    "staff": ["orders:manage", "inventory:view", "reports:view"],
-    "customer": ["menu:view", "orders:own", "chat:use"],
+        "agents:view",
+        "settings:view",
+        "menu:manage",
+        "menu:view",
+        "chat:use",
+    },
+    "staff": {
+        "orders:manage",
+        "orders:view",
+        "inventory:view",
+        "inventory:adjust",
+        "insights:view",
+        "reports:view",
+        "agents:view",
+        "menu:view",
+        "settings:view",
+        "chat:use",
+    },
+    "customer": {
+        "menu:view",
+        "orders:own",
+        "orders:create",
+        "chat:use",
+    },
 }
+
+
+def has_permission(role: str, permission: str) -> bool:
+    perms = ROLE_PERMISSIONS.get(role, set())
+    if "*" in perms:
+        return True
+    return permission in perms
+
+
+def require_permissions(*permissions: str):
+    def checker(user: User = Depends(get_current_user)) -> User:
+        user_perms = ROLE_PERMISSIONS.get(user.role_name, set())
+        if "*" in user_perms:
+            return user
+        for perm in permissions:
+            if perm not in user_perms:
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail=f"Permission denied: requires '{perm}'",
+                )
+        return user
+
+    return checker

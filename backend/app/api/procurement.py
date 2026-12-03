@@ -72,7 +72,7 @@ def serialize_po(po: PurchaseOrder) -> dict:
 def list_purchase_orders(
     status: Optional[str] = None,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    _: User = Depends(require_roles("admin", "manager")),
 ):
     query = db.query(PurchaseOrder)
     if status:

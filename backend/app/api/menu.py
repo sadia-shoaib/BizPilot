@@ -32,14 +32,14 @@ def _slug(name: str) -> str:
     return name.strip().lower().replace(" ", "-").replace("&", "and")
 
 
-def serialize_product(product: Product) -> dict:
+def serialize_product(product: Product, is_internal: bool = True) -> dict:
     return {
         "id": product.id,
         "name": product.name,
         "description": product.description,
         "category_id": product.category_id,
         "price": product.price,
-        "cost_price": product.cost_price,
+        "cost_price": product.cost_price if is_internal else 0.0,
         "image_url": product.image_url,
         "prep_minutes": product.prep_minutes,
         "is_active": product.is_active,
@@ -55,16 +55,20 @@ def serialize_product(product: Product) -> dict:
             if product.category
             else None
         ),
-        "recipe_items": [
-            {
-                "id": item.id,
-                "ingredient_id": item.ingredient_id,
-                "quantity": item.quantity,
-                "ingredient_name": item.ingredient.name if item.ingredient else None,
-                "unit": item.ingredient.unit if item.ingredient else None,
-            }
-            for item in product.recipe_items
-        ],
+        "recipe_items": (
+            [
+                {
+                    "id": item.id,
+                    "ingredient_id": item.ingredient_id,
+                    "quantity": item.quantity,
+                    "ingredient_name": item.ingredient.name if item.ingredient else None,
+                    "unit": item.ingredient.unit if item.ingredient else None,
+                }
+                for item in product.recipe_items
+            ]
+            if is_internal
+            else []
+        ),
     }
 
 
@@ -119,7 +123,7 @@ def list_products(
     search: Optional[str] = None,
     include_inactive: bool = False,
     db: Session = Depends(get_db),
-    _: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
 ):
     query = db.query(Product)
     if category_id:
@@ -128,7 +132,8 @@ def list_products(
         query = query.filter(Product.name.ilike(f"%{search}%"))
     if not include_inactive:
         query = query.filter(Product.is_active.is_(True))
-    return [serialize_product(p) for p in query.order_by(Product.name).all()]
+    is_internal = user.role_name in {"admin", "manager", "staff"}
+    return [serialize_product(p, is_internal=is_internal) for p in query.order_by(Product.name).all()]
 
 
 @router.get("/public")
@@ -151,11 +156,12 @@ def public_menu(db: Session = Depends(get_db)):
 
 
 @router.get("/products/{product_id}", response_model=ProductOut)
-def get_product(product_id: int, db: Session = Depends(get_db), _: User = Depends(get_current_user)):
+def get_product(product_id: int, db: Session = Depends(get_db), user: User = Depends(get_current_user)):
     product = db.get(Product, product_id)
     if product is None:
         raise HTTPException(status_code=404, detail="Product not found")
-    return serialize_product(product)
+    is_internal = user.role_name in {"admin", "manager", "staff"}
+    return serialize_product(product, is_internal=is_internal)
 
 
 @router.post("/products", response_model=ProductOut, status_code=201)

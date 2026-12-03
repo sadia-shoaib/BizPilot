@@ -89,7 +89,10 @@ def mark_all_read(db: Session = Depends(get_db), user: User = Depends(get_curren
 
 
 @router.get("/settings")
-def get_settings(db: Session = Depends(get_db), _: User = Depends(get_current_user)):
+def get_settings(
+    db: Session = Depends(get_db),
+    _: User = Depends(require_roles("admin", "manager", "staff")),
+):
     rows = db.query(BusinessSetting).all()
     values = {row.key: row.value for row in rows}
     merged = {**DEFAULT_SETTINGS, **values}
@@ -117,13 +120,17 @@ def update_settings(
 
 
 @router.get("/system/info")
-def system_info(db: Session = Depends(get_db), _: User = Depends(get_current_user)):
+def system_info(
+    db: Session = Depends(get_db),
+    _: User = Depends(require_roles("admin", "manager", "staff")),
+):
     business = db.get(BusinessSetting, "business_name")
     return {
         "app": settings.app_name,
         "environment": settings.environment,
         "demo_ai_mode": settings.demo_mode,
         "llm_provider": settings.effective_llm_provider,
+        "llm_model": settings.active_llm_model,
         "business_name": business.value if business else DEFAULT_SETTINGS["business_name"],
         "counts": {
             "products": db.query(Product).filter(Product.is_active.is_(True)).count(),

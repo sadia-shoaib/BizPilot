@@ -1,10 +1,10 @@
 """Application configuration loaded from environment variables."""
 from functools import lru_cache
 from pathlib import Path
-from typing import List
+from typing import Annotated, List
 
 from pydantic import field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
 PROJECT_DIR = BACKEND_DIR.parent
@@ -29,19 +29,33 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60 * 12
 
-    # LLM: demo | openai | gemini. Demo mode never calls an external model and is
-    # always labelled as rule-based simulated intelligence in the UI.
+    # LLM Providers: "mock" (or "demo") | "gemini" | "vertex_ai" | "ollama" | "openai"
+    # Default is "mock" for guaranteed offline, deterministic testing.
     llm_provider: str = "demo"
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
     openai_base_url: str = "https://api.openai.com/v1"
+
+    # Google Gemini Developer API
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-1.5-flash"
+    gemini_model: str = "gemini-2.5-flash"
+
+    # Google Cloud Vertex AI / Enterprise Agent Platform
+    google_genai_use_enterprise: bool = False
+    google_cloud_project: str = "bizpilot-516417"
+    google_cloud_location: str = "global"
+    vertex_model: str = "gemini-3.8-flash"
+    vertex_thinking_level: str = "MEDIUM"
+
+    # Ollama Local Models
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "llama3.2"
+
     llm_timeout_seconds: float = 30.0
     llm_max_tool_rounds: int = 4
 
     enable_scheduler: bool = False
-    cors_origins: List[str] = ["*"]
+    cors_origins: Annotated[List[str], NoDecode] = ["*"]
 
     login_rate_limit_per_minute: int = 20
     chat_rate_limit_per_minute: int = 30
@@ -53,19 +67,45 @@ class Settings(BaseSettings):
     @classmethod
     def split_origins(cls, value):
         if isinstance(value, str):
-            return [origin.strip() for origin in value.split(",") if origin.strip()]
+            stripped = value.strip()
+            if stripped.startswith("["):
+                import json
+
+                return json.loads(stripped)
+            return [origin.strip() for origin in stripped.split(",") if origin.strip()]
         return value
 
     @property
     def effective_llm_provider(self) -> str:
         provider = self.llm_provider.strip().lower()
-        if provider == "openai" and not self.openai_api_key:
+        if provider == "demo":
             return "demo"
-        if provider == "gemini" and not self.gemini_api_key:
-            return "demo"
-        if provider not in {"openai", "gemini", "demo"}:
-            return "demo"
-        return provider
+        if provider == "mock":
+            return "mock"
+        if provider in {"vertex_ai", "vertex", "enterprise"}:
+            return "vertex_ai"
+        if provider in {"gemini", "gemini_developer"}:
+            return "gemini"
+        if provider in {"ollama", "local"}:
+            return "ollama"
+        if provider == "openai":
+            return "openai"
+        return "demo"
+
+    @property
+    def active_llm_model(self) -> str:
+        prov = self.effective_llm_provider
+        if prov == "gemini":
+            return self.gemini_model
+        if prov == "vertex_ai":
+            return self.vertex_model
+        if prov == "ollama":
+            return self.ollama_model
+        if prov == "openai":
+            return self.openai_model
+        if prov == "mock":
+            return "mock-agent-brain-v1"
+        return "rule-based demo engine"
 
     @property
     def demo_mode(self) -> bool:
