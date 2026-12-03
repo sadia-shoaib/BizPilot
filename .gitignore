@@ -32,3 +32,6 @@ htmlcov/
 Thumbs.db
 .idea/
 .vscode/
+
+# Vercel
+.vercel/

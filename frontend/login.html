@@ -129,15 +129,15 @@
               <input class="input" id="regPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters" required minlength="8">
               <button type="button" class="pw-toggle" data-pw="regPassword" aria-label="Show password"><i data-lucide="eye"></i></button>
             </div>
-            <span class="hint">New customer accounts are sent to the owner for approval before first sign-in.</span>
+            <span class="hint" id="registerHint">Your customer account is created instantly — no approval needed.</span>
           </div>
           <button class="btn btn-primary" type="submit" id="registerSubmit" style="justify-content:center">Create account <i data-lucide="arrow-right"></i></button>
         </form>
 
         <div class="pending-box hidden" id="registerPending">
           <span class="pending-icon"><i data-lucide="clock-3"></i></span>
-          <h2>Request sent to the owner</h2>
-          <p>We passed <b id="pendingEmail"></b> to the admin portal. The owner reviews every new account — you can sign in as soon as it is approved.</p>
+          <h2 id="pendingTitle">Request sent to the owner</h2>
+          <p id="pendingCopy">We passed <b id="pendingEmail"></b> to the admin portal. The owner reviews every new staff account — you can sign in as soon as it is approved.</p>
           <button type="button" class="btn btn-outline" id="pendingBack" style="justify-content:center">Back to sign in</button>
         </div>
 
@@ -208,8 +208,8 @@
           icon: "shopping-cart",
           roles: ["staff"],
           roleHint: "counter staff",
-          authSub: "Sign in with the staff account issued by the owner.",
-          register: false,
+          authSub: "Sign in to the counter, or register for owner approval.",
+          register: true,
           demos: "Demo staff account — one click to sign in",
           sideTitle: 'Run the counter<br><span class="grad">without guesswork.</span>',
           sideLede:
@@ -219,7 +219,7 @@
             { icon: "package-search", title: "Menu and stock together", text: "Know what you can sell before the customer reaches the counter." },
             { icon: "book-check", title: "Every sale recorded", text: "Sales are written to the books as they happen — no end-of-day guesswork." },
           ],
-          quote: "University canteen demo workspace · staff accounts are issued by the owner.",
+          quote: "University canteen demo workspace · new staff accounts are approved by the owner.",
         },
         management: {
           label: "Management portal",
@@ -299,6 +299,13 @@
       }
 
       if (portal) {
+        document.getElementById("registerHint").textContent =
+          portalKey === "staff"
+            ? "Staff accounts are sent to the owner for approval before first sign-in."
+            : "Your customer account is created instantly — no approval needed.";
+      }
+
+      if (portal) {
         const demoCreds = document.getElementById("demoCreds");
         const demos = Array.from(document.querySelectorAll(".demo-btn")).filter(
           (btn) => btn.dataset.portal === portalKey
@@ -322,7 +329,9 @@
           title.textContent = isLogin ? "Welcome back" : "Create your account";
           sub.textContent = isLogin
             ? (portal ? portal.authSub : "Sign in to your operations workspace.")
-            : "Order from the canteen and track your history.";
+            : portalKey === "staff"
+              ? "Register as counter staff — the owner approves new staff accounts."
+              : "Create your account and start ordering right away.";
           clearError();
         })
       );
@@ -387,28 +396,37 @@
       registerForm.addEventListener("submit", async (event) => {
         event.preventDefault();
         clearError();
+        const isStaff = portalKey === "staff";
         const payload = {
           full_name: document.getElementById("regName").value.trim(),
           email: document.getElementById("regEmail").value.trim(),
           phone: document.getElementById("regPhone").value.trim() || null,
           password: document.getElementById("regPassword").value,
+          role: isStaff ? "staff" : "customer",
         };
         if (payload.full_name.length < 2) return showError("Enter your full name.");
         if (!payload.email) return showError("Enter your email address.");
         if (payload.password.length < 8) return showError("Passwords need at least 8 characters.");
         const button = document.getElementById("registerSubmit");
         button.disabled = true;
-        button.innerHTML = "Sending request…";
+        button.innerHTML = isStaff ? "Sending request…" : "Creating account…";
         try {
-          await Api.post("/api/auth/register", payload);
-          document.getElementById("pendingEmail").textContent = payload.email;
+          const result = await Api.post("/api/auth/register", payload);
+          if (result.access_token) {
+            finish(result);
+            return;
+          }
+          document.getElementById("pendingTitle").textContent = "Request sent to the owner";
+          document.getElementById("pendingCopy").innerHTML =
+            "We passed <b>" + UI.esc(payload.email) + "</b> to the admin portal. " +
+            "The owner reviews every new staff account — you can sign in as soon as it is approved.";
           document.getElementById("registerPending").classList.remove("hidden");
           loginForm.classList.add("hidden");
           registerForm.classList.add("hidden");
           document.querySelector(".auth-tabs").classList.add("hidden");
           document.getElementById("demoCreds").classList.add("hidden");
           title.textContent = "Almost there";
-          sub.textContent = "The owner reviews every new account before it goes live.";
+          sub.textContent = "The owner reviews every new staff account before it goes live.";
           if (window.lucide) window.lucide.createIcons({ attrs: { "stroke-width": 2 } });
         } catch (err) {
           showError(err.message || "Unable to create the account.");

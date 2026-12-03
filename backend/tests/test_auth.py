@@ -47,15 +47,41 @@ def test_me_requires_authentication(client, tokens):
     assert response.json()["email"] == "manager@bizpilot.app"
 
 
-def test_register_creates_pending_request_until_approved(client, tokens):
+def test_customer_register_activates_immediately(client, tokens):
     email = f"newbie-{uuid.uuid4().hex[:8]}@student.university.edu"
-    payload = {"full_name": "New Student", "email": email, "password": "Secret123!", "phone": "+92 300 0000001"}
+    payload = {"full_name": "New Customer", "email": email, "password": "Secret123!", "phone": "+92 300 0000002"}
+    response = client.post("/api/auth/register", json=payload)
+    assert response.status_code == 201, response.text
+    body = response.json()
+    assert body["status"] == "active"
+    assert body["access_token"]
+    assert body["user"]["role"]["name"] == "customer"
+    assert body["user"]["email"] == email
+    assert body["user"]["is_active"] is True
+
+    login = client.post("/api/auth/login", json={"email": email, "password": payload["password"]})
+    assert login.status_code == 200
+    assert login.json()["user"]["role"]["name"] == "customer"
+
+    pending = client.get("/api/users/account-requests", headers=tokens["admin"]).json()
+    assert all(item["email"] != email for item in pending)
+
+
+def test_staff_register_creates_pending_request_until_approved(client, tokens):
+    email = f"newbie-{uuid.uuid4().hex[:8]}@student.university.edu"
+    payload = {
+        "full_name": "New Student",
+        "email": email,
+        "password": "Secret123!",
+        "phone": "+92 300 0000001",
+        "role": "staff",
+    }
     response = client.post("/api/auth/register", json=payload)
     assert response.status_code == 201, response.text
     body = response.json()
     assert body["status"] == "pending"
-    assert "access_token" not in body
-    assert body["user"]["role"]["name"] == "customer"
+    assert body.get("access_token") is None
+    assert body["user"]["role"]["name"] == "staff"
     assert body["user"]["email"] == email
     assert body["user"]["is_active"] is False
 
@@ -86,7 +112,7 @@ def test_register_creates_pending_request_until_approved(client, tokens):
 
 def test_admin_can_decline_account_request(client, tokens):
     email = f"declined-{uuid.uuid4().hex[:8]}@student.university.edu"
-    payload = {"full_name": "Declined Student", "email": email, "password": "Secret123!"}
+    payload = {"full_name": "Declined Student", "email": email, "password": "Secret123!", "role": "staff"}
     assert client.post("/api/auth/register", json=payload).status_code == 201
 
     pending = client.get("/api/users/account-requests", headers=tokens["admin"]).json()
@@ -108,6 +134,19 @@ def test_register_validates_password_length(client):
     response = client.post(
         "/api/auth/register",
         json={"full_name": "Short Password", "email": "short@student.university.edu", "password": "short"},
+    )
+    assert response.status_code == 422
+
+
+def test_register_rejects_privileged_roles(client):
+    response = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Sneaky Admin",
+            "email": "sneaky@student.university.edu",
+            "password": "Secret123!",
+            "role": "admin",
+        },
     )
     assert response.status_code == 422
 

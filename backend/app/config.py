@@ -1,4 +1,5 @@
 """Application configuration loaded from environment variables."""
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Annotated, List
@@ -22,7 +23,12 @@ class Settings(BaseSettings):
     debug: bool = True
     api_prefix: str = "/api"
 
-    database_url: str = f"sqlite:///{(BACKEND_DIR / 'bizpilot.db').as_posix()}"
+    # Serverless platforms (e.g. Vercel) mount the bundle read-only; SQLite must live in /tmp.
+    database_url: str = (
+        "sqlite:////tmp/bizpilot.db"
+        if os.environ.get("VERCEL")
+        else f"sqlite:///{(BACKEND_DIR / 'bizpilot.db').as_posix()}"
+    )
     seed_on_startup: bool = True
 
     jwt_secret: str = "change-me-in-production-6f2b1c9a7e"

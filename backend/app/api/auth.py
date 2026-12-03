@@ -63,34 +63,48 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
     email = payload.email.lower()
     if db.query(User).filter(User.email == email).first():
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="An account with this email already exists")
-    role = db.query(Role).filter(Role.name == RoleName.CUSTOMER.value).first()
+    role_name = RoleName.STAFF if payload.role == "staff" else RoleName.CUSTOMER
+    role = db.query(Role).filter(Role.name == role_name.value).first()
     if role is None:
-        raise HTTPException(status_code=500, detail="Customer role is not configured")
+        raise HTTPException(status_code=500, detail=f"{role_name.value.title()} role is not configured")
+    needs_approval = role_name == RoleName.STAFF
     user = User(
         email=email,
         full_name=payload.full_name,
         hashed_password=hash_password(payload.password),
         role_id=role.id,
         phone=payload.phone,
-        is_active=False,
+        is_active=not needs_approval,
     )
     db.add(user)
     db.flush()
-    db.add(Customer(user_id=user.id, name=payload.full_name, email=email, phone=payload.phone))
-    db.add(
-        AccountRequest(
-            user_id=user.id,
-            full_name=payload.full_name,
-            email=email,
-            phone=payload.phone,
+    if needs_approval:
+        db.add(
+            AccountRequest(
+                user_id=user.id,
+                full_name=payload.full_name,
+                email=email,
+                phone=payload.phone,
+            )
         )
-    )
-    log_action(db, user, "auth.register_pending", "user", user.id)
+        log_action(db, user, "auth.register_pending", "user", user.id)
+    else:
+        db.add(Customer(user_id=user.id, name=payload.full_name, email=email, phone=payload.phone))
+        user.last_login_at = datetime.utcnow()
+        log_action(db, user, "auth.register", "user", user.id)
     db.commit()
     db.refresh(user)
+    if needs_approval:
+        return RegistrationResponse(
+            status="pending",
+            message="Your request was sent to the owner for approval. You will be able to sign in once it is approved.",
+            user=UserOut.model_validate(user),
+        )
     return RegistrationResponse(
-        message="Your request was sent to the owner for approval. You will be able to sign in once it is approved.",
+        status="active",
+        message="Your customer account is ready.",
         user=UserOut.model_validate(user),
+        access_token=create_access_token(user),
     )
 
 

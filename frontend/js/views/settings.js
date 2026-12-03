@@ -30,7 +30,7 @@
         '</div><div id="teamTable"></div></section>' +
         (isAdmin
           ? '<section class="card mt-16" id="requestsCard" style="display:none"><div class="card-head"><div><h3>Account requests</h3>' +
-            '<div class="sub">New sign-ups wait here until you approve them</div></div>' +
+            '<div class="sub">New staff sign-ups wait here until you approve them</div></div>' +
             '<span class="chip chip-amber" id="requestCount"></span></div><div id="requestsBox"></div></section>'
           : "") +
         (isAdmin

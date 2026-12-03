@@ -19,6 +19,7 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
     phone: Optional[str] = Field(default=None, max_length=32)
+    role: Literal["customer", "staff"] = "customer"
 
 
 class RoleOut(ORMModel):
@@ -45,9 +46,11 @@ class TokenResponse(BaseModel):
 
 
 class RegistrationResponse(BaseModel):
-    status: str = "pending"
+    status: str
     message: str
     user: UserOut
+    access_token: Optional[str] = None
+    token_type: str = "bearer"
 
 
 class AccountRequestOut(ORMModel):
