@@ -1,0 +1,12 @@
+# Local Docker workflow is not part of the Vercel deployment
+Dockerfile
+docker-compose.yml
+
+# Development-only files (keeps the Python function bundle small)
+backend/tests/
+docs/
+vibe_images/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.db
