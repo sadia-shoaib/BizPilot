@@ -4,9 +4,9 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.database import get_db
-from app.models.user import Role, User
-from app.schemas.auth import UserCreate, UserOut, UserUpdate
+from app.database import get_db, utcnow
+from app.models.user import AccountRequest, Role, User
+from app.schemas.auth import AccountDecision, AccountRequestOut, UserCreate, UserOut, UserUpdate
 from app.schemas.common import Message
 from app.security import get_current_user, hash_password, require_roles
 from app.services.audit import log_action
@@ -46,6 +46,48 @@ def create_user(
     db.commit()
     db.refresh(user)
     return user
+
+
+@router.get("/account-requests", response_model=list[AccountRequestOut])
+def list_account_requests(
+    db: Session = Depends(get_db),
+    _: User = Depends(require_roles("admin")),
+):
+    return (
+        db.query(AccountRequest)
+        .filter(AccountRequest.status == "pending")
+        .order_by(AccountRequest.created_at.asc())
+        .all()
+    )
+
+
+@router.post("/account-requests/{request_id}/decision", response_model=Message)
+def decide_account_request(
+    request_id: int,
+    payload: AccountDecision,
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_roles("admin")),
+):
+    req = db.get(AccountRequest, request_id)
+    if req is None or req.status != "pending":
+        raise HTTPException(status_code=404, detail="No pending request with that id")
+    user = db.get(User, req.user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="Requested account no longer exists")
+    if user.id == admin.id:
+        raise HTTPException(status_code=400, detail="You cannot review your own account request")
+    if payload.action == "approve":
+        user.is_active = True
+        req.status = "approved"
+        log_action(db, admin, "account.approved", "user", user.id, req.email)
+    else:
+        user.is_active = False
+        req.status = "declined"
+        log_action(db, admin, "account.declined", "user", user.id, req.email)
+    req.decided_by_id = admin.id
+    req.decided_at = utcnow()
+    db.commit()
+    return Message(detail=f"Account {req.status} for {req.email}")
 
 
 @router.patch("/{user_id}", response_model=UserOut)

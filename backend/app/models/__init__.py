@@ -35,4 +35,4 @@ from app.models.system import (  # noqa: F401
     CustomerFeedback,
     Notification,
 )
-from app.models.user import AuditLog, Role, User  # noqa: F401
+from app.models.user import AccountRequest, AuditLog, Role, User  # noqa: F401

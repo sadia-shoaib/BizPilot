@@ -9,7 +9,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css" rel="stylesheet">
   <link href="css/theme.css" rel="stylesheet">
 </head>
@@ -21,12 +21,12 @@
         <div class="brand-logo"><i data-lucide="sparkles"></i></div>
         <div>
           <div class="brand-name">BizPilot</div>
-          <div class="brand-sub">AI Operations</div>
+          <div class="brand-sub">Operations</div>
         </div>
       </a>
-      <h2>Run your canteen<br><span class="grad">on autopilot.</span></h2>
-      <p class="lede">Five cooperating agents watch sales, stock, suppliers and customers — then coordinate real workflows that keep your operation healthy. You stay in control of every purchase.</p>
-      <div class="auth-points">
+      <h2 id="sideTitle">Run your canteen<br><span class="grad">on autopilot.</span></h2>
+      <p class="lede" id="sideLede">Five cooperating agents watch sales, stock, suppliers and customers — then coordinate real workflows that keep your operation healthy. You stay in control of every purchase.</p>
+      <div class="auth-points" id="sidePoints">
         <div class="auth-point">
           <span class="ap-icon"><i data-lucide="workflow"></i></span>
           <div><b>Demand → procurement, end to end</b><span>Forecasts trigger stock checks and draft purchase orders for your approval.</span></div>
@@ -40,16 +40,48 @@
           <div><b>Real data, no mock screens</b><span>Every chart, alert and agent action is backed by recorded database transactions.</span></div>
         </div>
       </div>
-      <div class="quote">University canteen demo workspace · seeded deterministically · AI runs in labelled demo mode unless an API key is configured.</div>
+      <div class="quote" id="sideQuote">University canteen demo workspace · seeded deterministically · AI runs in labelled demo mode unless an API key is configured.</div>
     </aside>
 
     <main class="auth-main">
-      <div class="auth-card">
+      <div class="portal-chooser hidden" id="portalChooser">
+        <div class="portal-head">
+          <h1>Choose your portal</h1>
+          <p class="sub">Customers, staff and management each sign in through their own entrance.</p>
+        </div>
+        <div class="portal-grid">
+          <a class="portal-card" href="/login?portal=customer">
+            <span class="pc-icon"><i data-lucide="utensils-crossed"></i></span>
+            <span class="pc-body"><b>Customer</b><span>Order ahead, track your orders and browse today's menu.</span></span>
+            <i data-lucide="arrow-right" class="pc-arrow"></i>
+          </a>
+          <a class="portal-card" href="/login?portal=staff">
+            <span class="pc-icon staff"><i data-lucide="shopping-cart"></i></span>
+            <span class="pc-body"><b>Staff</b><span>Point of sale, order queue and stock at the counter.</span></span>
+            <i data-lucide="arrow-right" class="pc-arrow"></i>
+          </a>
+          <a class="portal-card" href="/login?portal=management">
+            <span class="pc-icon management"><i data-lucide="briefcase"></i></span>
+            <span class="pc-body"><b>Management</b><span>Revenue, approvals, suppliers and team access.</span></span>
+            <i data-lucide="arrow-right" class="pc-arrow"></i>
+          </a>
+        </div>
+        <p class="portal-note">Staff and management accounts are issued by the owner. Customers can create their own account.</p>
+        <p class="tiny muted mt-16" style="text-align:center">
+          <a href="/" style="color:var(--primary);font-weight:700">← Back to the landing page</a>
+        </p>
+      </div>
+
+      <div class="auth-card" id="authPanel">
+        <div class="portal-context">
+          <span class="portal-chip" id="portalBadge"></span>
+          <a href="/login" class="portal-switch">All portals</a>
+        </div>
         <div class="brand-row">
           <div class="brand-logo" style="width:38px;height:38px"><i data-lucide="sparkles"></i></div>
           <div>
             <div class="brand-name" style="color:var(--heading)">BizPilot</div>
-            <div class="brand-sub" style="color:var(--muted)">AI Operations</div>
+            <div class="brand-sub" style="color:var(--muted)">Operations</div>
           </div>
         </div>
 
@@ -97,24 +129,31 @@
               <input class="input" id="regPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters" required minlength="8">
               <button type="button" class="pw-toggle" data-pw="regPassword" aria-label="Show password"><i data-lucide="eye"></i></button>
             </div>
-            <span class="hint">New accounts are created as customers and can order from the canteen menu.</span>
+            <span class="hint">New customer accounts are sent to the owner for approval before first sign-in.</span>
           </div>
           <button class="btn btn-primary" type="submit" id="registerSubmit" style="justify-content:center">Create account <i data-lucide="arrow-right"></i></button>
         </form>
 
-        <div class="demo-creds">
-          <div class="dc-title"><i data-lucide="key-round"></i> Demo accounts — one click to sign in</div>
+        <div class="pending-box hidden" id="registerPending">
+          <span class="pending-icon"><i data-lucide="clock-3"></i></span>
+          <h2>Request sent to the owner</h2>
+          <p>We passed <b id="pendingEmail"></b> to the admin portal. The owner reviews every new account — you can sign in as soon as it is approved.</p>
+          <button type="button" class="btn btn-outline" id="pendingBack" style="justify-content:center">Back to sign in</button>
+        </div>
+
+        <div class="demo-creds" id="demoCreds">
+          <div class="dc-title" id="demoTitle"><i data-lucide="key-round"></i> Demo accounts — one click to sign in</div>
           <div class="demo-grid">
-            <button type="button" class="demo-btn" data-email="admin@bizpilot.app" data-password="Admin123!">
+            <button type="button" class="demo-btn" data-portal="management" data-email="admin@bizpilot.app" data-password="Admin123!">
               <b>Owner · Admin</b><span>admin@bizpilot.app</span>
             </button>
-            <button type="button" class="demo-btn" data-email="manager@bizpilot.app" data-password="Manager123!">
+            <button type="button" class="demo-btn" data-portal="management" data-email="manager@bizpilot.app" data-password="Manager123!">
               <b>Manager</b><span>manager@bizpilot.app</span>
             </button>
-            <button type="button" class="demo-btn" data-email="staff@bizpilot.app" data-password="Staff123!">
+            <button type="button" class="demo-btn" data-portal="staff" data-email="staff@bizpilot.app" data-password="Staff123!">
               <b>Staff · POS</b><span>staff@bizpilot.app</span>
             </button>
-            <button type="button" class="demo-btn" data-email="customer@bizpilot.app" data-password="Customer123!">
+            <button type="button" class="demo-btn" data-portal="customer" data-email="customer@bizpilot.app" data-password="Customer123!">
               <b>Customer</b><span>customer@bizpilot.app</span>
             </button>
           </div>
@@ -145,9 +184,96 @@
         return;
       }
 
+      const PORTALS = {
+        customer: {
+          label: "Customer portal",
+          icon: "utensils-crossed",
+          roles: ["customer"],
+          roleHint: "customers",
+          authSub: "Sign in to order from the canteen.",
+          register: true,
+          demos: "Demo customer account — one click to sign in",
+          sideTitle: 'Order ahead.<br><span class="grad">Skip the queue.</span>',
+          sideLede:
+            "Browse today's canteen menu, place your order and follow it from the kitchen to the pickup counter — nothing to install.",
+          points: [
+            { icon: "utensils-crossed", title: "Today's menu, live", text: "Prices and availability come straight from the canteen's own records." },
+            { icon: "shopping-bag", title: "Order ahead, skip the queue", text: "Pick your items and collect them when the kitchen marks them ready." },
+            { icon: "receipt", title: "Your orders and history", text: "Every order, receipt and status stays in one place for next time." },
+          ],
+          quote: "University canteen demo workspace · your orders and history stay together.",
+        },
+        staff: {
+          label: "Staff portal",
+          icon: "shopping-cart",
+          roles: ["staff"],
+          roleHint: "counter staff",
+          authSub: "Sign in with the staff account issued by the owner.",
+          register: false,
+          demos: "Demo staff account — one click to sign in",
+          sideTitle: 'Run the counter<br><span class="grad">without guesswork.</span>',
+          sideLede:
+            "Take orders, watch the queue and check stock before a customer asks — everything the counter needs on one screen.",
+          points: [
+            { icon: "list-ordered", title: "Counter queue at a glance", text: "See what is being prepared and what is ready for pickup." },
+            { icon: "package-search", title: "Menu and stock together", text: "Know what you can sell before the customer reaches the counter." },
+            { icon: "book-check", title: "Every sale recorded", text: "Sales are written to the books as they happen — no end-of-day guesswork." },
+          ],
+          quote: "University canteen demo workspace · staff accounts are issued by the owner.",
+        },
+        management: {
+          label: "Management portal",
+          icon: "briefcase",
+          roles: ["admin", "manager"],
+          roleHint: "owners and managers",
+          authSub: "Sign in with your owner or manager account.",
+          register: false,
+          demos: "Demo management accounts — one click to sign in",
+          sideTitle: 'Run your canteen<br><span class="grad">on autopilot.</span>',
+          sideLede:
+            "Five cooperating agents watch sales, stock, suppliers and customers — then coordinate real workflows that keep your operation healthy. You stay in control of every purchase.",
+          points: [
+            { icon: "workflow", title: "Demand → procurement, end to end", text: "Forecasts trigger stock checks and draft purchase orders for your approval." },
+            { icon: "shield-check", title: "Human approval on money", text: "Purchases and payments never execute without an owner decision." },
+            { icon: "database", title: "Real data, no mock screens", text: "Every chart, alert and agent action is backed by recorded database transactions." },
+          ],
+          quote: "University canteen demo workspace · seeded deterministically · AI runs in labelled demo mode unless an API key is configured.",
+        },
+      };
+      const ROLE_PORTAL = { customer: "customer", staff: "staff", admin: "management", manager: "management" };
+
+      const params = new URLSearchParams(window.location.search);
+      const portalKey = (params.get("portal") || "").toLowerCase();
+      const portal = PORTALS[portalKey] || null;
+      const chooser = document.getElementById("portalChooser");
+      const panel = document.getElementById("authPanel");
+
+      if (portal) {
+        document.body.dataset.portal = portalKey;
+        document.title = "Sign in · BizPilot " + portal.label;
+        document.getElementById("sideTitle").innerHTML = portal.sideTitle;
+        document.getElementById("sideLede").textContent = portal.sideLede;
+        document.getElementById("sidePoints").innerHTML = portal.points
+          .map(
+            (p) =>
+              '<div class="auth-point"><span class="ap-icon"><i data-lucide="' + p.icon + '"></i></span>' +
+              "<div><b>" + p.title + "</b><span>" + p.text + "</span></div></div>"
+          )
+          .join("");
+        document.getElementById("sideQuote").textContent = portal.quote;
+        document.getElementById("portalBadge").innerHTML =
+          '<i data-lucide="' + portal.icon + '"></i>' + portal.label;
+        document.getElementById("authSub").textContent = portal.authSub;
+        chooser.classList.add("hidden");
+        panel.classList.remove("hidden");
+      } else {
+        chooser.classList.remove("hidden");
+        panel.classList.add("hidden");
+      }
+
       if (window.lucide) window.lucide.createIcons({ attrs: { "stroke-width": 2 } });
 
-      if (new URLSearchParams(window.location.search).get("reset") === "1") {
+      if (params.get("reset") === "1") {
         UI.toast("Demo data was reset — sign in again to continue.", "info");
       }
 
@@ -166,6 +292,27 @@
       const registerForm = document.getElementById("registerForm");
       const title = document.getElementById("authTitle");
       const sub = document.getElementById("authSub");
+
+      if (portal && !portal.register) {
+        const registerTab = document.querySelector('.auth-tabs [data-tab="register"]');
+        if (registerTab) registerTab.classList.add("hidden");
+      }
+
+      if (portal) {
+        const demoCreds = document.getElementById("demoCreds");
+        const demos = Array.from(document.querySelectorAll(".demo-btn")).filter(
+          (btn) => btn.dataset.portal === portalKey
+        );
+        Array.from(document.querySelectorAll(".demo-btn")).forEach((btn) => {
+          btn.classList.toggle("hidden", btn.dataset.portal !== portalKey);
+        });
+        if (demos.length) {
+          document.getElementById("demoTitle").innerHTML = '<i data-lucide="key-round"></i> ' + portal.demos;
+        } else {
+          demoCreds.classList.add("hidden");
+        }
+      }
+
       tabs.forEach((tab) =>
         tab.addEventListener("click", () => {
           tabs.forEach((t) => t.classList.toggle("active", t === tab));
@@ -173,7 +320,9 @@
           loginForm.classList.toggle("hidden", !isLogin);
           registerForm.classList.toggle("hidden", isLogin);
           title.textContent = isLogin ? "Welcome back" : "Create your account";
-          sub.textContent = isLogin ? "Sign in to your operations workspace." : "Order from the canteen and track your history.";
+          sub.textContent = isLogin
+            ? (portal ? portal.authSub : "Sign in to your operations workspace.")
+            : "Order from the canteen and track your history.";
           clearError();
         })
       );
@@ -188,9 +337,20 @@
       );
 
       function finish(tokenResponse) {
+        const role = tokenResponse.user.role.name;
+        if (portal && !portal.roles.includes(role)) {
+          Api.clearSession();
+          const right = ROLE_PORTAL[role] ? PORTALS[ROLE_PORTAL[role]].label : "another portal";
+          showError(
+            "This is the " + portal.label + " for " + portal.roleHint + ". Your account belongs to the " +
+              right + " — use “All portals” to pick the right entrance."
+          );
+          return false;
+        }
         Api.setSession(tokenResponse.access_token, tokenResponse.user);
         UI.toast("Welcome, " + tokenResponse.user.full_name.split(" ")[0] + "!", "success");
         setTimeout(() => window.location.replace("/dashboard"), 350);
+        return true;
       }
 
       async function submitLogin(email, password, button) {
@@ -200,7 +360,11 @@
         button.innerHTML = "Signing in…";
         try {
           const result = await Api.post("/api/auth/login", { email: email.trim(), password });
-          finish(result);
+          if (!finish(result)) {
+            button.disabled = false;
+            button.innerHTML = original;
+            if (window.lucide) window.lucide.createIcons({ attrs: { "stroke-width": 2 } });
+          }
         } catch (err) {
           showError(err.status === 429 ? err.message : err.message || "Unable to sign in.");
           button.disabled = false;
@@ -234,10 +398,18 @@
         if (payload.password.length < 8) return showError("Passwords need at least 8 characters.");
         const button = document.getElementById("registerSubmit");
         button.disabled = true;
-        button.innerHTML = "Creating account…";
+        button.innerHTML = "Sending request…";
         try {
-          const result = await Api.post("/api/auth/register", payload);
-          finish(result);
+          await Api.post("/api/auth/register", payload);
+          document.getElementById("pendingEmail").textContent = payload.email;
+          document.getElementById("registerPending").classList.remove("hidden");
+          loginForm.classList.add("hidden");
+          registerForm.classList.add("hidden");
+          document.querySelector(".auth-tabs").classList.add("hidden");
+          document.getElementById("demoCreds").classList.add("hidden");
+          title.textContent = "Almost there";
+          sub.textContent = "The owner reviews every new account before it goes live.";
+          if (window.lucide) window.lucide.createIcons({ attrs: { "stroke-width": 2 } });
         } catch (err) {
           showError(err.message || "Unable to create the account.");
           button.disabled = false;
@@ -246,7 +418,13 @@
         }
       });
 
-      document.querySelectorAll(".demo-btn").forEach((btn) =>
+      const pendingBack = document.getElementById("pendingBack");
+      if (pendingBack)
+        pendingBack.addEventListener("click", () => {
+          window.location.assign("/login?portal=" + (portalKey || "customer"));
+        });
+
+      document.querySelectorAll(".demo-btn:not(.hidden)").forEach((btn) =>
         btn.addEventListener("click", () => {
           document.getElementById("loginEmail").value = btn.dataset.email;
           document.getElementById("loginPassword").value = btn.dataset.password;

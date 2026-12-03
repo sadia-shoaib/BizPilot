@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, EmailStr, Field
 
@@ -42,6 +42,26 @@ class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserOut
+
+
+class RegistrationResponse(BaseModel):
+    status: str = "pending"
+    message: str
+    user: UserOut
+
+
+class AccountRequestOut(ORMModel):
+    id: int
+    user_id: int
+    full_name: str
+    email: str
+    phone: Optional[str] = None
+    status: str
+    created_at: datetime
+
+
+class AccountDecision(BaseModel):
+    action: Literal["approve", "decline"]
 
 
 class UserCreate(BaseModel):

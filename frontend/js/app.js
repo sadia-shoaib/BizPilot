@@ -148,7 +148,7 @@
     sidebar.innerHTML =
       '<div class="sidebar-brand">' +
       '<div class="brand-logo">' + UI.icon("sparkles") + "</div>" +
-      '<div><div class="brand-name">BizPilot</div><div class="brand-sub">AI Operations</div></div>' +
+      '<div><div class="brand-name">BizPilot</div><div class="brand-sub">Operations</div></div>' +
       "</div>" +
       '<div class="sidebar-scroll">' + groups + "</div>" +
       '<div class="sidebar-footer">' +

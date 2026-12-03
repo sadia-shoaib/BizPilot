@@ -10,8 +10,8 @@ from app.config import settings
 from app.database import get_db
 from app.models.base import RoleName
 from app.models.sales import Customer
-from app.models.user import Role, User
-from app.schemas.auth import LoginRequest, RegisterRequest, TokenResponse, UserOut
+from app.models.user import AccountRequest, Role, User
+from app.schemas.auth import LoginRequest, RegisterRequest, RegistrationResponse, TokenResponse, UserOut
 from app.schemas.common import Message
 from app.security import create_access_token, get_current_user, hash_password, verify_password
 from app.services.audit import log_action
@@ -40,7 +40,17 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
     if user is None or not verify_password(payload.password, user.hashed_password):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password")
     if not user.is_active:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="This account is deactivated")
+        pending = (
+            db.query(AccountRequest)
+            .filter(AccountRequest.user_id == user.id, AccountRequest.status == "pending")
+            .first()
+        )
+        detail = (
+            "Your account request is awaiting owner approval. You will be able to sign in once it is approved."
+            if pending
+            else "This account is deactivated"
+        )
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
     user.last_login_at = datetime.utcnow()
     log_action(db, user, "auth.login", "user", user.id)
     db.commit()
@@ -48,7 +58,7 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
     return TokenResponse(access_token=create_access_token(user), user=UserOut.model_validate(user))
 
 
-@router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/register", response_model=RegistrationResponse, status_code=status.HTTP_201_CREATED)
 def register(payload: RegisterRequest, db: Session = Depends(get_db)):
     email = payload.email.lower()
     if db.query(User).filter(User.email == email).first():
@@ -62,14 +72,26 @@ def register(payload: RegisterRequest, db: Session = Depends(get_db)):
         hashed_password=hash_password(payload.password),
         role_id=role.id,
         phone=payload.phone,
+        is_active=False,
     )
     db.add(user)
     db.flush()
     db.add(Customer(user_id=user.id, name=payload.full_name, email=email, phone=payload.phone))
-    log_action(db, user, "auth.register", "user", user.id)
+    db.add(
+        AccountRequest(
+            user_id=user.id,
+            full_name=payload.full_name,
+            email=email,
+            phone=payload.phone,
+        )
+    )
+    log_action(db, user, "auth.register_pending", "user", user.id)
     db.commit()
     db.refresh(user)
-    return TokenResponse(access_token=create_access_token(user), user=UserOut.model_validate(user))
+    return RegistrationResponse(
+        message="Your request was sent to the owner for approval. You will be able to sign in once it is approved.",
+        user=UserOut.model_validate(user),
+    )
 
 
 @router.get("/me", response_model=UserOut)

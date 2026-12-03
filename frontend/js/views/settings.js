@@ -13,6 +13,7 @@
       const isAdmin = App.isAdmin;
       let settings = {};
       let users = [];
+      let requests = [];
 
       el.innerHTML =
         '<div class="page-head"><div><h2>Settings</h2>' +
@@ -28,6 +29,11 @@
         (isAdmin ? '<button class="btn btn-outline btn-sm" id="addUser">' + UI.icon("user-plus") + "Add user</button>" : "") +
         '</div><div id="teamTable"></div></section>' +
         (isAdmin
+          ? '<section class="card mt-16" id="requestsCard" style="display:none"><div class="card-head"><div><h3>Account requests</h3>' +
+            '<div class="sub">New sign-ups wait here until you approve them</div></div>' +
+            '<span class="chip chip-amber" id="requestCount"></span></div><div id="requestsBox"></div></section>'
+          : "") +
+        (isAdmin
           ? '<section class="card mt-16" style="border-color:rgba(220,38,38,.35)"><div class="card-head"><div><h3 style="color:var(--red)">Danger zone</h3>' +
             '<div class="sub">Wipe all data and reseed the deterministic demo dataset</div></div>' +
             '<button class="btn btn-outline btn-sm" id="resetDemo" style="color:var(--red);border-color:rgba(220,38,38,.4)">' + UI.icon("rotate-ccw") + "Reset demo data</button></div>" +
@@ -41,15 +47,92 @@
           Api.get("/api/settings"),
           Api.get("/api/system/info"),
           isAdmin || App.role === "manager" ? Api.get("/api/users") : Promise.resolve([]),
+          isAdmin ? Api.get("/api/users/account-requests") : Promise.resolve([]),
         ]);
         settings = results[0].settings || {};
         users = results[2] || [];
+        requests = results[3] || [];
         renderForm();
         renderSystem(results[1]);
         if (isAdmin || App.role === "manager") {
           document.getElementById("teamCard").style.display = "block";
           renderTeam();
         }
+        if (isAdmin) renderRequests();
+      }
+
+      function renderRequests() {
+        const card = document.getElementById("requestsCard");
+        const box = document.getElementById("requestsBox");
+        if (!card || !box) return;
+        card.style.display = "block";
+        document.getElementById("requestCount").textContent = requests.length
+          ? requests.length + " pending"
+          : "None pending";
+        if (!requests.length) {
+          box.innerHTML = UI.emptyState({
+            icon: "inbox",
+            title: "No pending requests",
+            text: "New customer sign-ups will appear here for your approval.",
+          });
+          UI.refreshIcons();
+          return;
+        }
+        box.innerHTML =
+          '<div class="card-body" style="display:flex;flex-direction:column;gap:10px">' +
+          requests
+            .map(
+              (req) =>
+                '<div class="request-row"><span class="avatar">' + UI.esc(UI.initials(req.full_name)) + "</span>" +
+                '<div class="request-body"><div class="cell-main">' + UI.esc(req.full_name) + "</div>" +
+                '<div class="tiny muted">' + UI.esc(req.email) + (req.phone ? " · " + UI.esc(req.phone) : "") +
+                " · requested " + UI.timeAgo(req.created_at) + "</div></div>" +
+                '<div class="flex gap-8">' +
+                '<button class="btn btn-primary btn-sm" data-approve="' + req.id + '">' + UI.icon("check") + "Approve</button>" +
+                '<button class="btn btn-ghost btn-sm" data-decline="' + req.id + '" style="color:var(--red)">' + UI.icon("x") + "Decline</button>" +
+                "</div></div>"
+            )
+            .join("") +
+          "</div>";
+        UI.refreshIcons();
+
+        box.querySelectorAll("[data-approve]").forEach((btn) =>
+          btn.addEventListener("click", async () => {
+            const req = requests.find((r) => String(r.id) === btn.dataset.approve);
+            if (!req) return;
+            btn.disabled = true;
+            try {
+              await Api.post("/api/users/account-requests/" + req.id + "/decision", { action: "approve" });
+              UI.toast(req.full_name + " approved — they can sign in now.", "success");
+              await load();
+            } catch (err) {
+              UI.toastError(err);
+              btn.disabled = false;
+            }
+          })
+        );
+        box.querySelectorAll("[data-decline]").forEach((btn) =>
+          btn.addEventListener("click", async () => {
+            const req = requests.find((r) => String(r.id) === btn.dataset.decline);
+            if (!req) return;
+            const ok = await UI.confirm({
+              title: "Decline " + req.full_name + "?",
+              text: "They will not be able to sign in. You can reactivate the account later from Team access.",
+              danger: true,
+              confirmText: "Decline request",
+            });
+            if (!ok) return;
+            btn.disabled = true;
+            try {
+              await Api.post("/api/users/account-requests/" + req.id + "/decision", { action: "decline" });
+              UI.toast("Request from " + req.full_name + " declined.", "success");
+              await load();
+            } catch (err) {
+              UI.toastError(err);
+              btn.disabled = false;
+            }
+          })
+        );
       }
 
       function renderForm() {
@@ -137,6 +220,7 @@
           UI.refreshIcons();
           return;
         }
+        const pendingIds = new Set(requests.map((r) => r.user_id));
         box.innerHTML =
           '<div class="table-wrap"><table class="bp compact"><thead><tr><th>Member</th><th>Role</th><th>Status</th><th>Last login</th>' +
           (isAdmin ? "<th style=\"width:90px\"></th>" : "") +
@@ -147,7 +231,11 @@
                 "<tr><td><div class=\"flex items-center gap-10\"><span class=\"avatar\">" + UI.esc(UI.initials(user.full_name)) + "</span>" +
                 "<div><div class=\"cell-main\">" + UI.esc(user.full_name) + "</div><div class=\"tiny muted\">" + UI.esc(user.email) + "</div></div></div></td>" +
                 '<td><span class="chip ' + (user.role.name === "admin" ? "chip-red" : user.role.name === "manager" ? "chip-blue" : user.role.name === "staff" ? "chip-teal" : "chip-gray") + '">' + UI.esc(UI.titleCase(user.role.name)) + "</span></td>" +
-                "<td>" + (user.is_active ? '<span class="chip chip-green chip-dot">Active</span>' : '<span class="chip chip-red chip-dot">Deactivated</span>') + "</td>" +
+                "<td>" + (pendingIds.has(user.id)
+                  ? '<span class="chip chip-amber chip-dot">Pending approval</span>'
+                  : user.is_active
+                    ? '<span class="chip chip-green chip-dot">Active</span>'
+                    : '<span class="chip chip-red chip-dot">Deactivated</span>') + "</td>" +
                 '<td class="tiny muted">' + (user.last_login_at ? UI.timeAgo(user.last_login_at) : "Never") + "</td>" +
                 (isAdmin
                   ? '<td><div class="flex gap-4"><button class="btn btn-ghost btn-sm" data-uedit="' + user.id + '" title="Edit">' + UI.icon("pencil") + "</button>" +
