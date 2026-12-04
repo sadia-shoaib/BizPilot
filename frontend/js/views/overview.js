@@ -667,103 +667,157 @@
     },
 
     /* =====================================================================
-     * 4. CUSTOMER DASHBOARD (Personal Portal & Order Tracking)
+     * 4. CUSTOMER DASHBOARD (Café / Canteen Dining & Order Portal)
      * ===================================================================== */
     async renderCustomer(el, ctx) {
       const data = await Api.get("/api/dashboard/customer");
-      const loyalty = data.loyalty;
+      const loyalty = data.loyalty || {};
       const activeOrders = data.active_orders || [];
       const history = data.order_history || [];
       const menu = data.recommended_menu || [];
-      const prompt = data.ai_assistant_prompt;
+      const prompt = data.ai_assistant_prompt || {};
+
+      function getOrderStepInfo(status) {
+        const s = String(status || "").toLowerCase();
+        if (s === "ready") return { step: 3, trackPct: 66, label: "Ready for Pickup", badgeCls: "chip-teal" };
+        if (s === "completed") return { step: 4, trackPct: 100, label: "Completed", badgeCls: "chip-green" };
+        if (s === "preparing" || s === "in_prep") return { step: 2, trackPct: 33, label: "Kitchen Preparing", badgeCls: "chip-amber" };
+        return { step: 1, trackPct: 10, label: "Order Placed", badgeCls: "chip-primary" };
+      }
+
+      // 1. Loyalty Rewards Card
+      const tierBadge = '<span class="chip chip-teal" style="font-size:12px;font-weight:700;padding:5px 12px;letter-spacing:0.04em">' +
+        UI.icon("award") + ' ' + UI.esc(loyalty.tier || "Member") + ' Tier</span>';
 
       const loyaltyCard =
-        '<div class="card" style="padding:18px 24px;background:var(--surface);border-left:4px solid var(--primary)">' +
-        '<div class="flex items-center justify-between wrap gap-16">' +
-        '<div><div class="tiny muted uppercase strong">BizPilot Rewards Member</div>' +
-        '<h2 style="margin:4px 0">' + UI.esc(loyalty.customer_name) + '</h2>' +
-        '<div class="small muted">Member since ' + (loyalty.member_since || "recently") + ' · ' + loyalty.orders_count + ' orders placed</div></div>' +
-        '<div class="flex items-center gap-16">' +
-        '<div class="right"><div class="tiny muted uppercase">Loyalty Points</div>' +
-        '<div style="font-size:26px;font-weight:700;color:var(--primary)">' + loyalty.points + ' <span style="font-size:14px">pts</span></div></div>' +
-        '<span class="chip chip-teal" style="font-size:14px;padding:6px 14px">' + loyalty.tier + ' Tier</span>' +
-        '</div></div></div>';
+        '<div class="card cust-loyalty-card">' +
+        '<div class="clc-wrap">' +
+        '  <div class="clc-info">' +
+        '    <div class="clc-kicker">' + UI.icon("sparkles") + ' BizPilot Canteen Rewards</div>' +
+        '    <h2 class="clc-name">' + UI.esc(loyalty.customer_name || "Valued Diner") + '</h2>' +
+        '    <div class="clc-meta">Member since ' + UI.esc(loyalty.member_since || "recently") + ' · <b style="color:var(--heading)">' + Number(loyalty.orders_count || 0) + ' orders</b> placed</div>' +
+        '  </div>' +
+        '  <div class="clc-balance">' +
+        '    <div class="clc-pts-box">' +
+        '      <span class="clc-pts-lbl">Loyalty Balance</span>' +
+        '      <div class="clc-pts-val">' + Number(loyalty.points || 0).toLocaleString() + ' <span class="clc-pts-unit">pts</span></div>' +
+        '    </div>' +
+        '    <div class="clc-tier-wrap">' + tierBadge + '</div>' +
+        '  </div>' +
+        '</div>' +
+        '</div>';
 
-      // Active Orders Tracker
+      // 2. Active Orders Tracker with 4-step visual stepper
       let activeOrdersHtml = "";
       if (activeOrders.length > 0) {
         activeOrdersHtml = activeOrders
           .map((o) => {
-            const items = o.items.map((i) => i.quantity + "x " + UI.esc(i.product_name)).join(", ");
+            const stepInfo = getOrderStepInfo(o.status);
+            const items = (o.items || []).map((i) => '<span class="cust-item-pill"><b>' + i.quantity + 'x</b> ' + UI.esc(i.product_name) + '</span>').join("");
+
+            const steps = [
+              { num: 1, label: "Placed", icon: "check" },
+              { num: 2, label: "Preparing", icon: "flame" },
+              { num: 3, label: "Ready", icon: "bell-ring" },
+              { num: 4, label: "Picked Up", icon: "check-circle-2" },
+            ];
+
+            const stepsHtml = steps
+              .map((st) => {
+                const isCompleted = stepInfo.step > st.num;
+                const isActive = stepInfo.step === st.num;
+                const cls = isCompleted ? "completed" : isActive ? "active" : "pending";
+                return (
+                  '<div class="cust-step ' + cls + '">' +
+                  '  <div class="cust-step-circle">' +
+                  (isCompleted ? UI.icon("check") : isActive ? UI.icon(st.icon) : st.num) +
+                  '  </div>' +
+                  '  <div class="cust-step-label">' + st.label + '</div>' +
+                  '</div>'
+                );
+              })
+              .join("");
+
             return (
-              '<div class="card mt-16" style="padding:18px 20px">' +
-              '<div class="flex items-center justify-between gap-10">' +
-              '<div><div class="small strong mono">Order #' + UI.esc(o.order_number) + '</div>' +
-              '<div class="small muted">' + items + '</div></div>' +
-              '<div class="right"><span class="chip chip-amber">' + UI.titleCase(o.status) + '</span>' +
-              '<div class="tiny muted mt-4">Est. time: ~' + o.estimated_prep_time_mins + ' mins</div></div></div>' +
-              '<div class="progress mt-14" style="height:8px"><span style="width:' + o.progress_pct + '%;background:var(--primary)"></span></div>' +
-              '<div class="flex justify-between tiny muted mt-6">' +
-              '<span>Order Placed</span><span>Kitchen Preparing</span><span>Ready for Pickup</span>' +
-              '</div></div>'
+              '<div class="card cust-order-card mt-16">' +
+              '  <div class="cust-order-head">' +
+              '    <div>' +
+              '      <div class="cust-order-num"><span class="badge-live-pulse"><span class="dot live"></span>Active Order</span> <span class="mono strong">#' + UI.esc(o.order_number) + '</span></div>' +
+              '      <div class="cust-order-est">' + UI.icon("clock") + ' Estimated Pickup: <b>~' + (o.estimated_prep_time_mins || 15) + ' mins</b></div>' +
+              '    </div>' +
+              '    <div class="right">' +
+              '      <span class="chip ' + stepInfo.badgeCls + '">' + stepInfo.label + '</span>' +
+              (o.total ? '<div class="cust-order-amt mt-4">' + UI.fmtMoney(o.total) + '</div>' : '') +
+              '    </div>' +
+              '  </div>' +
+              '  <div class="cust-stepper">' +
+              '    <div class="cust-stepper-track"><div class="cust-stepper-progress" style="width:' + stepInfo.trackPct + '%"></div></div>' +
+              stepsHtml +
+              '  </div>' +
+              '  <div class="cust-order-items">' + items + '</div>' +
+              '</div>'
             );
           })
           .join("");
       } else {
         activeOrdersHtml =
-          '<div class="card mt-16" style="padding:20px;text-align:center">' +
-          '<div class="kpi-icon teal" style="margin:0 auto 10px;width:38px;height:38px;border-radius:10px">' + UI.icon("shopping-bag") + '</div>' +
-          '<h3>No active orders</h3>' +
-          '<p class="small muted mt-4">Browse our freshly prepared menu and place an order today!</p>' +
-          '<button class="btn btn-primary btn-sm mt-12" id="custGoMenu">' + UI.icon("utensils-crossed") + ' Browse Menu</button>' +
+          '<div class="card cust-empty-order mt-16">' +
+          '  <div class="kpi-icon teal" style="margin:0 auto 12px;width:44px;height:44px;border-radius:12px">' + UI.icon("utensils") + '</div>' +
+          '  <h3 style="font-size:18px">No active orders right now</h3>' +
+          '  <p class="small muted mt-4" style="max-width:400px;margin:4px auto 0">Our kitchen is firing! Explore today\'s chef specials and hot student meals.</p>' +
+          '  <button class="btn btn-primary btn-sm mt-16" id="custGoMenu">' + UI.icon("utensils-crossed") + ' Browse Fresh Menu</button>' +
           '</div>';
       }
 
-      // Recommended Menu Highlights
+      // 3. Recommended Menu Highlights
       const menuCards = menu
         .map(
           (m) =>
-            '<div class="card card-hover" style="padding:14px">' +
-            '<div class="flex items-start justify-between gap-8">' +
-            '<div><div class="small strong">' + UI.esc(m.name) + '</div>' +
-            '<div class="tiny muted mt-4">' + UI.esc(m.description || m.category) + '</div></div>' +
-            '<b class="small text-primary">' + UI.fmtMoney(m.price) + '</b></div>' +
-            '<button class="btn btn-outline btn-xs mt-10 w-full btn-cust-order" data-id="' + m.id + '">' + UI.icon("plus") + ' Order</button>' +
+            '<div class="card card-hover food-card-modern">' +
+            '  <div class="fcm-head">' +
+            '    <span class="chip chip-teal tiny uppercase" style="font-size:10px;padding:2px 8px">' + UI.esc(m.category || "Special") + '</span>' +
+            '    <b class="fcm-price">' + UI.fmtMoney(m.price) + '</b>' +
+            '  </div>' +
+            '  <div class="fcm-title">' + UI.esc(m.name) + '</div>' +
+            '  <p class="fcm-desc">' + UI.esc(m.description || "Prepared fresh daily with premium ingredients.") + '</p>' +
+            '  <div class="fcm-footer">' +
+            '    <button class="btn btn-outline btn-xs w-full btn-cust-order" data-id="' + m.id + '">' + UI.icon("plus") + ' Order Now</button>' +
+            '  </div>' +
             '</div>'
         )
         .join("");
 
       const menuCard = card(
         "Chef Specials & Recommended Dishes",
-        "Freshly sourced and prepared to order",
-        '<div class="grid grid-3" style="padding:14px;gap:12px">' + (menuCards || '<div class="tiny muted center">Menu updating...</div>') + '</div>'
+        "Freshly sourced and prepared to order for your shift",
+        '<div class="grid grid-3" style="padding:16px;gap:14px">' + (menuCards || '<div class="tiny muted center">Menu updating...</div>') + '</div>'
       );
 
-      // Order History
+      // 4. Order History
       const historyRows = history.length
         ? history
             .map(
               (h) =>
-                '<tr><td><div class="cell-main mono">' + UI.esc(h.order_number) + '</div><div class="cell-sub">' + UI.timeAgo(h.created_at) + '</div></td>' +
-                '<td>' + h.items.map((i) => i.quantity + "x " + UI.esc(i.product_name)).join(", ") + '</td>' +
+                '<tr><td><div class="cell-main mono strong">' + UI.esc(h.order_number) + '</div><div class="cell-sub">' + UI.timeAgo(h.created_at) + '</div></td>' +
+                '<td>' + (h.items || []).map((i) => i.quantity + "x " + UI.esc(i.product_name)).join(", ") + '</td>' +
                 '<td class="num strong">' + UI.fmtMoney(h.total) + '</td>' +
                 '<td>' + UI.chip(h.status) + '</td></tr>'
             )
             .join("")
-        : '<tr><td colspan="4" class="tiny muted center">No past orders.</td></tr>';
+        : '<tr><td colspan="4" class="tiny muted center" style="padding:24px">No past orders found.</td></tr>';
 
       const historyCard = card(
-        "Past Order History",
+        "Recent Orders",
         "Your recent visits and completed meals",
         '<div class="table-wrap"><table class="bp compact"><thead><tr><th>Order #</th><th>Items</th><th class="num">Total</th><th>Status</th></tr></thead><tbody>' + historyRows + '</tbody></table></div>',
         '<button class="btn btn-ghost btn-sm" id="custGoHistory">View All ' + UI.icon("arrow-right") + '</button>'
       );
 
-      // Customer AI Assistant Prompt Box
+      // 5. Customer AI Assistant Prompt Box
       const promptButtons = (prompt.suggested_questions || [])
         .map(
           (q) =>
-            '<button class="btn btn-outline btn-sm cust-prompt-btn" style="text-align:left;font-size:12px">' +
+            '<button class="btn btn-outline btn-sm cust-prompt-btn w-full" type="button">' +
             UI.icon("message-square") + " " + UI.esc(q) +
             "</button>"
         )
@@ -773,14 +827,15 @@
         "Customer Service AI Assistant",
         "Instant answers to menu inquiries, ingredient customization, and orders",
         '<div class="card-body">' +
-        '<p class="small muted mb-12">Have a question or dietary preference? Ask our AI assistant:</p>' +
-        '<div class="flex flex-col gap-8">' + promptButtons + '</div>' +
+        '<p class="small muted mb-12">Ask about allergen safety, spice levels, or nutrition:</p>' +
+        '<div class="cust-prompt-list">' + promptButtons + '</div>' +
         '</div>'
       );
 
+      // Top Greeting
       el.innerHTML =
-        '<div class="page-head"><div><h2>' + UI.esc(data.greeting) + '</h2>' +
-        '<div class="sub">Track live orders, browse personalized chef recommendations, and earn rewards.</div></div>' +
+        '<div class="page-head"><div><h2 style="font-family:var(--font-head);letter-spacing:-0.02em">' + UI.esc(data.greeting || "Welcome") + '</h2>' +
+        '<div class="sub">Track live kitchen orders, browse personalized chef recommendations, and earn rewards.</div></div>' +
         '<div class="actions">' +
         '<button class="btn btn-primary btn-sm" id="custNewOrder">' + UI.icon("shopping-cart") + "Order Food</button>" +
         '<button class="btn btn-outline btn-sm" id="custRefresh">' + UI.icon("refresh-cw") + "Refresh</button></div></div>" +
@@ -808,6 +863,9 @@
       el.querySelectorAll(".cust-prompt-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const text = btn.innerText.trim();
+          if (window.App && typeof window.App.openAssistant === "function") {
+            window.App.openAssistant();
+          }
           const chatInput = document.getElementById("chatInput");
           const chatPanel = document.getElementById("chatPanel");
           if (chatPanel && chatPanel.classList.contains("hidden")) {

@@ -7,7 +7,7 @@
   const Views = (window.BizViews = window.BizViews || {});
 
   const ROUTES = [
-    { id: "overview", label: "Overview", icon: "layout-dashboard", roles: ["admin", "manager", "staff"], group: "Workspace", view: "overview" },
+    { id: "overview", label: "Overview", icon: "layout-dashboard", roles: ["admin", "manager", "staff", "customer"], group: "Workspace", view: "overview" },
     { id: "sales", label: "Sales & Orders", icon: "shopping-cart", roles: ["admin", "manager", "staff"], group: "Workspace", view: "sales" },
     { id: "menu", label: "Menu", icon: "utensils-crossed", roles: ["admin", "manager", "staff", "customer"], group: "Workspace", view: "menu" },
     { id: "inventory", label: "Inventory", icon: "boxes", roles: ["admin", "manager", "staff"], group: "Workspace", view: "inventory" },
@@ -136,7 +136,7 @@
             (route) =>
               '<a class="nav-link" data-route="' + route.id + '" href="#/' + route.id + '">' +
               UI.icon(route.icon) +
-              "<span>" + route.label + "</span>" +
+              "<span>" + ((route.id === "overview" && App.role === "customer") ? "Home" : route.label) + "</span>" +
               (route.id === "procurement" || route.id === "inventory" ? navBadge(route.id) : "") +
               "</a>"
           )
@@ -147,7 +147,7 @@
     const demo = state.aiStatus && state.aiStatus.mode !== "live";
     sidebar.innerHTML =
       '<div class="sidebar-brand">' +
-      '<div class="brand-logo">' + UI.icon("sparkles") + "</div>" +
+      '<div class="brand-logo">' + UI.icon("compass") + "</div>" +
       '<div><div class="brand-name">BizPilot</div><div class="brand-sub">Operations</div></div>' +
       "</div>" +
       '<div class="sidebar-scroll">' + groups + "</div>" +
@@ -177,7 +177,7 @@
       '<span class="label">' + UI.esc(business) + "</span>" + UI.icon("chevron-down") +
       "</button>" +
       '<button class="search-pill" id="globalSearch" aria-label="Search">' + UI.icon("search") + "<span>Search orders, menu…</span><kbd>Ctrl K</kbd></button>" +
-      '<button class="icon-btn" id="assistantBtn" title="AI assistant" aria-label="AI assistant">' + UI.icon("sparkles") + "</button>" +
+      '<button class="icon-btn" id="assistantBtn" title="AI assistant" aria-label="AI assistant">' + UI.icon("bot") + "</button>" +
       '<button class="icon-btn" id="themeToggle" title="Toggle theme">' + UI.icon("moon") + "</button>" +
       '<button class="icon-btn" id="bellBtn" title="Notifications" aria-label="Notifications">' + UI.icon("bell") +
       '<span class="count-badge hidden" id="bellCount">0</span><span class="notif-dot hidden" id="bellDot"></span></button>' +
@@ -220,7 +220,7 @@
   }
 
   function defaultRoute() {
-    if (App.role === "customer") return "menu";
+    if (App.role === "customer") return "overview";
     if (App.role === "staff") return "sales";
     return "overview";
   }
@@ -248,7 +248,7 @@
       link.classList.toggle("active", link.dataset.route === route.id);
     });
     const titleEl = document.getElementById("topbarTitle");
-    if (titleEl) titleEl.textContent = route.label;
+    if (titleEl) titleEl.textContent = (route.id === "overview" && App.role === "customer") ? "Home" : route.label;
     const view = Views[route.view];
     const container = document.getElementById("view");
     if (!view) {
@@ -383,7 +383,7 @@
       '<div class="profile-head"><span class="avatar lg">' + UI.initials(state.user.full_name) + "</span>" +
         "<div><b>" + UI.esc(state.user.full_name) + "</b><span>" + UI.esc(state.user.email) + " · " + UI.titleCase(App.role) + "</span></div></div>" +
         '<div style="padding:6px 0">' +
-        '<div class="menu-item" data-action="assistant">' + UI.icon("sparkles") + "Ask the AI assistant</div>" +
+        '<div class="menu-item" data-action="assistant">' + UI.icon("bot") + "Ask the AI assistant</div>" +
         (App.isAdmin ? '<div class="menu-item" data-action="settings">' + UI.icon("settings") + "Workspace settings</div>" : "") +
         '<div class="menu-item" data-action="docs">' + UI.icon("book-open") + "API documentation</div>" +
         '<div class="menu-sep"></div>' +
@@ -690,7 +690,7 @@
           .map((tool) => '<span class="tool-chip">' + UI.icon("wrench") + UI.esc(tool.tool) + "</span>")
           .join("");
         return (
-          '<div class="msg assistant"><div class="msg-avatar">' + UI.icon("sparkles") + "</div>" +
+          '<div class="msg assistant"><div class="msg-avatar">' + UI.icon("bot") + "</div>" +
           '<div><div class="bubble">' + UI.esc(msg.content) +
           (tools ? '<div class="msg-tools">' + tools + "</div>" : "") +
           (msg.disclaimer ? '<div class="msg-disclaimer">' + UI.esc(msg.disclaimer) + "</div>" : "") +
@@ -700,7 +700,7 @@
       .join("");
     if (state.chatBusy) {
       body.innerHTML +=
-        '<div class="msg assistant" id="typingMsg"><div class="msg-avatar">' + UI.icon("sparkles") +
+        '<div class="msg assistant" id="typingMsg"><div class="msg-avatar">' + UI.icon("bot") +
         '</div><div class="bubble"><span class="typing"><span></span><span></span><span></span></span></div></div>';
     }
     body.scrollTop = body.scrollHeight;

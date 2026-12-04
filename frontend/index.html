@@ -3,33 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="BizPilot — an autonomous AI business operations manager for university canteens, cafés and restaurants. Five agents detect, analyse, decide, coordinate and execute.">
+  <meta name="description" content="BizPilot — Autonomous AI Business Operations Manager for university canteens, cafés, and restaurants. Five coordinated agents manage demand, inventory, recipes, procurement, and customer service.">
   <title>BizPilot · Autonomous AI Business Operations Manager</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M10 22V10l6 4 6-4v12' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23c8562e'/%3E%3Cpath d='M10 22V10l6 4 6-4v12' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
   <link href="css/theme.css" rel="stylesheet">
 </head>
 <body class="landing">
 
-  <!-- 1 · Navigation + hero -->
+  <!-- 1 · Navigation -->
   <header class="landing-nav" id="landingNav">
     <div class="nav-inner">
       <a href="/" style="display:flex;align-items:center;gap:11px;text-decoration:none">
-        <div class="brand-logo"><i data-lucide="sparkles"></i></div>
+        <div class="brand-logo"><i data-lucide="compass"></i></div>
         <div>
           <div class="brand-name" style="color:var(--heading)">BizPilot</div>
           <div class="brand-sub" style="color:var(--muted)">Operations</div>
         </div>
       </a>
       <nav class="nav-links" aria-label="Sections">
-        <a href="#problem">Why BizPilot</a>
-        <a href="#how">How it works</a>
+        <a href="#overview">Overview</a>
+        <a href="#challenges">Challenges</a>
+        <a href="#features">Features</a>
+        <a href="#how">How It Works</a>
         <a href="#agents">Agents</a>
-        <a href="#features">Platform</a>
-        <a href="#security">Security</a>
+        <a href="#dashboards">Dashboards</a>
+        <a href="#roles">Who It's For</a>
       </nav>
       <div class="nav-cta">
         <button class="icon-btn" id="landingTheme" title="Toggle theme" aria-label="Toggle theme" style="border:none;background:transparent;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted)">
@@ -41,15 +43,16 @@
     </div>
   </header>
 
-  <section class="hero">
+  <!-- 2 · Hero with authentic static operations console preview -->
+  <section class="hero" id="overview">
     <div class="landing-wrap">
       <div class="hero-grid">
         <div>
-          <span class="eyebrow reveal"><span class="tag">New</span> Autonomous operations for food businesses</span>
-          <h1 class="reveal d1">Run Your Business Smarter.<br><span class="grad">Let AI Handle the Operations.</span></h1>
-          <p class="lede reveal d2">BizPilot is an operations manager that never clocks out. Five specialised agents forecast demand, protect stock, negotiate purchases, serve customers and brief you every morning — all grounded in your live database and gated by human approval.</p>
+          <span class="eyebrow reveal"><span class="tag">Operations</span> Autonomous system for food businesses</span>
+          <h1 class="reveal d1">Run Your Food Business<br><span class="grad">with Total Clarity.</span></h1>
+          <p class="lede reveal d2">Five autonomous agents connect your orders, inventory, recipes, and procurement into one intelligent operations manager. Built for university canteens, cafés, and cloud kitchens — deciding with evidence and gating every purchase behind human approval.</p>
           <div class="hero-actions reveal d3">
-            <a class="btn btn-primary" href="/login?portal=customer">Get Started <i data-lucide="arrow-right"></i></a>
+            <a class="btn btn-primary" href="/login?portal=customer">Explore Demo Workspace <i data-lucide="arrow-right"></i></a>
             <a class="btn btn-outline" href="#features">Explore Features</a>
           </div>
           <div class="hero-meta reveal d4">
@@ -59,171 +62,530 @@
             <div class="sep"></div>
             <div class="hm"><b>100%</b><span>Audited actions</span></div>
             <div class="sep"></div>
-            <div class="hm"><b>0</b><span>Purchases without approval</span></div>
+            <div class="hm"><b>0</b><span>Unapproved purchases</span></div>
           </div>
         </div>
 
         <div class="hero-visual reveal d2">
-          <div class="mock mock-main">
-            <div class="mock-head">
-              <span class="dots"><i></i><i></i><i></i></span>
-              <span class="mock-title">Executive overview · today</span>
+          <div class="hero-visual-inner">
+            <div class="hero-float-card float-top-right">
+              <div class="hfc-icon amber"><i data-lucide="alert-circle"></i></div>
+              <div class="hfc-content">
+                <div class="hfc-title">Live Reorder Triggered</div>
+                <div class="hfc-sub">Basmati Rice &lt; 25kg safety buffer</div>
+              </div>
+              <span class="chip chip-amber hfc-badge">Auto PO</span>
             </div>
-            <div class="mock-kpis">
-              <div class="mock-kpi"><span>Revenue</span><b>Rs 48,250</b><span class="up">+12.4%</span></div>
-              <div class="mock-kpi"><span>Orders</span><b>186</b><span class="up">+9 this hour</span></div>
-              <div class="mock-kpi"><span>Margin</span><b>38.2%</b><span class="up">healthy</span></div>
-            </div>
-            <div class="mock-bars" aria-hidden="true">
-              <i style="height:42%"></i><i style="height:58%"></i><i style="height:47%"></i><i style="height:66%"></i>
-              <i style="height:74%"></i><i style="height:61%"></i><i style="height:83%"></i><i style="height:70%"></i>
-              <i style="height:88%"></i><i style="height:79%"></i><i style="height:92%"></i><i style="height:85%"></i>
-            </div>
-            <div class="mock-legend">
-              <span><i style="background:#2563eb"></i>Revenue</span>
-              <span><i style="background:#0d9488"></i>Gross profit</span>
-            </div>
-          </div>
 
-          <div class="float-card fc-insight">
-            <div class="fc-head"><i data-lucide="sparkles"></i> Demand agent<span class="demo-tag">demo</span></div>
-            <p>Tomorrow's lunch rush needs 22% more chicken biryani. Prep list updated.</p>
-            <div class="fc-foot"><span>Confidence 86%</span><span>Evidence-backed</span></div>
-          </div>
+            <div class="hero-console-preview">
+              <div class="console-topbar">
+                <div class="console-window-controls">
+                  <span class="console-dot red"></span>
+                  <span class="console-dot yellow"></span>
+                  <span class="console-dot green"></span>
+                  <span style="font-size:11px;font-weight:700;color:var(--muted);margin-left:6px">Canteen Operations Console · Campus Hub #1</span>
+                </div>
+                <span class="console-status-live">5 Agents Active</span>
+              </div>
 
-          <div class="float-card fc-stock">
-            <div class="fc-head"><i data-lucide="package-search"></i> Inventory agent</div>
-            <p>Milk runs out in 2 days at current pour rate.</p>
-            <div class="fc-bar"><span style="width:72%"></span></div>
-            <div class="fc-foot"><span>Between min and reorder</span><span>Alert sent</span></div>
-          </div>
+              <div class="console-body">
+                <div class="console-kpi-grid">
+                  <div class="console-kpi-card">
+                    <div class="ck-label">Today's Orders</div>
+                    <div class="ck-val">186 orders</div>
+                    <div class="ck-sub">Rs 48,250 (+14%)</div>
+                  </div>
+                  <div class="console-kpi-card">
+                    <div class="ck-label">Kitchen Prep</div>
+                    <div class="ck-val">92% prepped</div>
+                    <div class="ck-sub">Biryani rush ready</div>
+                  </div>
+                  <div class="console-kpi-card warn">
+                    <div class="ck-label">Stock Safety</div>
+                    <div class="ck-val">2 low items</div>
+                    <div class="ck-sub">Reorder suggested</div>
+                  </div>
+                  <div class="console-kpi-card">
+                    <div class="ck-label">Procurement</div>
+                    <div class="ck-val">1 pending PO</div>
+                    <div class="ck-sub">Awaiting signoff</div>
+                  </div>
+                </div>
 
-          <div class="float-card fc-agent">
-            <div class="fc-head"><i data-lucide="shield-check"></i> Owner approval</div>
-            <p>PO-261201 · supplier comparison complete, awaiting your decision.</p>
-            <div class="fc-foot"><span>Procurement agent</span><span class="chip chip-amber" style="font-size:9px">Pending</span></div>
+                <div class="console-columns">
+                  <div class="console-pane">
+                    <div class="console-pane-head">
+                      <span>Recipe Ingredient Stock</span>
+                      <span style="color:var(--teal)">Live Ingestion</span>
+                    </div>
+                    <div class="console-stock-list">
+                      <div class="console-stock-row">
+                        <div class="console-stock-info">
+                          <span>Basmati Rice (Biryani Prep)</span>
+                          <b>24 / 30 kg</b>
+                        </div>
+                        <div class="console-stock-bar"><div class="console-stock-fill" style="width:80%"></div></div>
+                      </div>
+                      <div class="console-stock-row">
+                        <div class="console-stock-info">
+                          <span>Boneless Chicken</span>
+                          <b>14 / 20 kg</b>
+                        </div>
+                        <div class="console-stock-bar"><div class="console-stock-fill" style="width:70%"></div></div>
+                      </div>
+                      <div class="console-stock-row">
+                        <div class="console-stock-info">
+                          <span>Dairy Milk &amp; Cream</span>
+                          <b style="color:var(--amber)">3.5 / 15 L (Low)</b>
+                        </div>
+                        <div class="console-stock-bar"><div class="console-stock-fill warn" style="width:23%"></div></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="console-pane">
+                    <div class="console-pane-head">
+                      <span>Approval Gate</span>
+                      <span class="chip chip-amber" style="font-size:9.5px;padding:2px 7px">Decision Required</span>
+                    </div>
+                    <div class="console-po-card">
+                      <div class="console-po-top">
+                        <span class="console-po-title">PO-2026-088</span>
+                        <b style="color:var(--heading);font-size:13px">Rs 8,450</b>
+                      </div>
+                      <div class="console-po-meta">
+                        <b>Metro Wholesale Supplies</b><br>
+                        Score 94/100 · 1-day delivery lead · Restocks Dairy &amp; Rice before tomorrow's lunch surge.
+                      </div>
+                      <div class="console-po-actions">
+                        <a class="btn btn-primary btn-sm" href="/login?portal=management" style="padding:4px 10px;font-size:11px">Approve PO</a>
+                        <a class="btn btn-outline btn-sm" href="/login?portal=management" style="padding:4px 10px;font-size:11px">Compare Quotes</a>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-float-card float-bottom-left">
+              <div class="hfc-icon green"><i data-lucide="shield-check"></i></div>
+              <div class="hfc-content">
+                <div class="hfc-title">Human Gate Confirmed</div>
+                <div class="hfc-sub">PO-2026-088 · Rs 8,450 approved</div>
+              </div>
+              <span class="chip chip-green hfc-badge">Audited</span>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 2 · Credibility strip -->
+  <!-- Credibility strip -->
   <div class="logo-strip">
     <div class="wrap">
-      <p>Designed for the realities of food operations</p>
+      <p>Engineered for high-tempo food service environments</p>
       <div class="logo-row">
         <span><i data-lucide="graduation-cap"></i>University canteens</span>
-        <span><i data-lucide="coffee"></i>Cafés</span>
-        <span><i data-lucide="utensils-crossed"></i>Restaurants</span>
-        <span><i data-lucide="store"></i>Grocery counters</span>
+        <span><i data-lucide="coffee"></i>Cafés &amp; bakeries</span>
+        <span><i data-lucide="utensils-crossed"></i>Campus restaurants</span>
         <span><i data-lucide="chef-hat"></i>Cloud kitchens</span>
+        <span><i data-lucide="store"></i>Grab-and-go counters</span>
       </div>
     </div>
   </div>
 
-  <!-- 3 · Problem -->
-  <section class="section" id="problem">
+  <!-- 3 · Business Challenges -->
+  <section class="section" id="challenges">
     <div class="landing-wrap">
       <div class="section-head reveal">
-        <span class="kicker"><i data-lucide="alert-triangle"></i>The daily reality</span>
-        <h2>Running a food business shouldn't feel like firefighting</h2>
-        <p>Sales live in one system, stock in a notebook and supplier prices in someone's head. By the time a report is ready, the decision window has closed.</p>
+        <span class="kicker"><i data-lucide="alert-triangle"></i>Operational Realities</span>
+        <h2>Food operations fail in the gaps between systems</h2>
+        <p>Running a kitchen requires juggling volatile student demand, perishable ingredients, supplier price swings, and service rush hour without dropping margin.</p>
       </div>
-      <div class="pain-grid">
-        <div class="pain-card reveal d1">
-          <div class="p-icon"><i data-lucide="cloud-sun"></i></div>
-          <h3>Demand guessing</h3>
-          <p>Prep too much and food expires; prep too little and you sell out by 1pm. Yesterday's gut feeling is not a forecast.</p>
-          <div class="fix"><i data-lucide="check"></i>Statistical forecasts per menu item</div>
+
+      <div class="challenge-grid">
+        <div class="challenge-card reveal d1">
+          <div class="challenge-icon"><i data-lucide="clock-alert"></i></div>
+          <h3>Rush Hour Blindness &amp; Shortages</h3>
+          <p>Key ingredients run out mid-service when lines are out the door. Staff scramble to 86 popular items, losing revenue and disappointing hungry customers.</p>
+          <div class="challenge-solution"><i data-lucide="check-circle-2"></i> Real-time recipe explosion &amp; stock deduction</div>
         </div>
-        <div class="pain-card reveal d2">
-          <div class="p-icon"><i data-lucide="package-x"></i></div>
-          <h3>Invisible stock risk</h3>
-          <p>Shortages are discovered during service, waste is discovered at closing, and nobody can say why margins slipped.</p>
-          <div class="fix"><i data-lucide="check"></i>Live movement ledger with expiry alerts</div>
+
+        <div class="challenge-card reveal d2">
+          <div class="challenge-icon"><i data-lucide="trash-2"></i></div>
+          <h3>Daily Food Waste &amp; Expired Prep</h3>
+          <p>Over-prepping leads to bins full of unsold food at closing time. With tight food margins, throwing out prep directly eats into your business profitability.</p>
+          <div class="challenge-solution"><i data-lucide="check-circle-2"></i> Automated expiry monitoring &amp; safety stock buffers</div>
         </div>
-        <div class="pain-card reveal d3">
-          <div class="p-icon"><i data-lucide="phone-off"></i></div>
-          <h3>Reactive purchasing</h3>
-          <p>Orders are placed in panic from whichever supplier answers first — rarely the cheapest or fastest one.</p>
-          <div class="fix"><i data-lucide="check"></i>Scored supplier comparison and approval flow</div>
+
+        <div class="challenge-card reveal d3">
+          <div class="challenge-icon"><i data-lucide="help-circle"></i></div>
+          <h3>Demand Guesswork</h3>
+          <p>Batch sizes are decided by morning gut feeling rather than sales history, day of the week, weather patterns, or university exam timetables.</p>
+          <div class="challenge-solution"><i data-lucide="check-circle-2"></i> Statistical demand forecasting with confidence scores</div>
+        </div>
+
+        <div class="challenge-card reveal d4">
+          <div class="challenge-icon"><i data-lucide="truck"></i></div>
+          <h3>Supplier Chaos &amp; Overpaying</h3>
+          <p>Emergency purchasing from whichever vendor answers first means paying spot retail rates, incurring high delivery fees, and risking delayed stock delivery.</p>
+          <div class="challenge-solution"><i data-lucide="check-circle-2"></i> Automated multi-supplier catalog scoring &amp; PO drafting</div>
+        </div>
+
+        <div class="challenge-card reveal d5">
+          <div class="challenge-icon"><i data-lucide="layers"></i></div>
+          <h3>Fragmented Operations &amp; Spreadsheets</h3>
+          <p>Orders live in a POS, inventory is counted in a paper notebook, and supplier receipts pile up in a drawer. Management never has a unified picture.</p>
+          <div class="challenge-solution"><i data-lucide="check-circle-2"></i> One unified database connecting POS, inventory, &amp; procurement</div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 4 · How it works -->
-  <section class="section alt" id="how">
+  <!-- 4 · Product Features (6 capabilities) -->
+  <section class="section alt" id="features">
     <div class="landing-wrap">
       <div class="section-head reveal">
-        <span class="kicker"><i data-lucide="git-branch"></i>The operating loop</span>
-        <h2>One continuous loop, six disciplined stages</h2>
-        <p>Every agent action moves through the same pipeline, with structured inputs and outputs at each stage — and a human wherever money moves.</p>
+        <span class="kicker"><i data-lucide="layout-grid"></i>Core Capabilities</span>
+        <h2>Everything your food business needs to run autonomously</h2>
+        <p>Six specialized operational capabilities sharing one transaction database, one permission hierarchy, and strict human governance.</p>
       </div>
-      <div class="pipeline">
-        <div class="step reveal d1"><div class="s-num"><i data-lucide="radar"></i></div><h4>Detect</h4><p>Live orders, stock movements, supplier quotes and expiry dates.</p></div>
-        <div class="step reveal d2"><div class="s-num"><i data-lucide="bar-chart-3"></i></div><h4>Analyse</h4><p>Forecasts, shortages and waste patterns computed from history.</p></div>
-        <div class="step reveal d3"><div class="s-num"><i data-lucide="scale"></i></div><h4>Decide</h4><p>Weighted supplier scoring and rule-based recommendations.</p></div>
-        <div class="step reveal d4"><div class="s-num"><i data-lucide="workflow"></i></div><h4>Coordinate</h4><p>Agents hand off structured state through shared workflows.</p></div>
-        <div class="step reveal d5"><div class="s-num"><i data-lucide="play"></i></div><h4>Execute</h4><p>Authorized tools write to orders, inventory and purchase orders.</p></div>
-        <div class="step reveal d5"><div class="s-num"><i data-lucide="gauge"></i></div><h4>Evaluate</h4><p>Activity logs, accuracy tracking and closed-loop feedback.</p></div>
+
+      <div class="feature-grid">
+        <div class="feature-card reveal d1">
+          <div class="f-icon"><i data-lucide="trending-up"></i></div>
+          <h3>Demand Forecasting &amp; Recipe Yield</h3>
+          <p>Statistical models forecast dish volume for tomorrow's shifts and explode them into exact ingredient kilograms, liters, and units.</p>
+          <div class="f-snippet">
+            <span class="f-badge"><i data-lucide="sparkles"></i> +18% Lunch Surge</span>
+            <span class="f-meta">Yield: 24kg Biryani Rice</span>
+          </div>
+        </div>
+
+        <div class="feature-card reveal d2">
+          <div class="f-icon"><i data-lucide="boxes"></i></div>
+          <h3>Smart Inventory &amp; Expiry Ledger</h3>
+          <p>Every ingredient movement is logged with reason and unit cost. Continuous monitoring flags impending shelf-life expirations and stockouts.</p>
+          <div class="f-snippet">
+            <span class="f-badge text-success"><i data-lucide="shield-check"></i> Safety Buffer: 92%</span>
+            <span class="f-meta">14 Batches FIFO Tracked</span>
+          </div>
+        </div>
+
+        <div class="feature-card reveal d3">
+          <div class="f-icon"><i data-lucide="file-signature"></i></div>
+          <h3>Automated Sourcing &amp; Procurement</h3>
+          <p>Compares supplier catalogs across price, lead time, and reliability. Generates formatted purchase orders ready for manager approval.</p>
+          <div class="f-snippet">
+            <span class="f-badge"><i data-lucide="scale"></i> 3 Quotes Scored</span>
+            <span class="f-meta">Best: Metro Supplies (94/100)</span>
+          </div>
+        </div>
+
+        <div class="feature-card reveal d1">
+          <div class="f-icon"><i data-lucide="shopping-cart"></i></div>
+          <h3>Kitchen POS &amp; Order Pipeline</h3>
+          <p>A fast order state machine: stock availability is verified at placement, kitchen queues update live, and recipe stock deducts on completion.</p>
+          <div class="f-snippet">
+            <span class="f-badge text-primary"><i data-lucide="flame"></i> Live Line Dispatch</span>
+            <span class="f-meta">Avg Ticket: Rs 260 · Instant Deduct</span>
+          </div>
+        </div>
+
+        <div class="feature-card reveal d2">
+          <div class="f-icon"><i data-lucide="headset"></i></div>
+          <h3>Customer Portal &amp; Live Availability</h3>
+          <p>Students and diners view real-time dish availability, order ahead for campus pickup, and ask AI assistants about allergen or ingredient details.</p>
+          <div class="f-snippet">
+            <span class="f-badge text-success"><i data-lucide="clock"></i> Active Order Stepper</span>
+            <span class="f-meta">Estimated Prep ~15 mins</span>
+          </div>
+        </div>
+
+        <div class="feature-card reveal d3">
+          <div class="f-icon"><i data-lucide="workflow"></i></div>
+          <h3>Multi-Agent Autonomous Coordination</h3>
+          <p>Agents hand off structured data through LangGraph workflows, reconciling discrepancies and drafting morning briefings without manual coordination.</p>
+          <div class="f-snippet">
+            <span class="f-badge text-accent"><i data-lucide="bot"></i> 5 LangGraph Agents</span>
+            <span class="f-meta">Gated Human Approval</span>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 5 · Agents -->
-  <section class="section" id="agents">
+  <!-- 5 · How It Works (5-stage operating loop) -->
+  <section class="section" id="how">
     <div class="landing-wrap">
       <div class="section-head reveal">
-        <span class="kicker"><i data-lucide="bot"></i>Meet the team</span>
-        <h2>Five agents with narrow jobs and real tools</h2>
-        <p>Each agent has a defined purpose, a whitelist of backend tools and a visible activity trail. The Operations Manager Agent coordinates the rest.</p>
+        <span class="kicker"><i data-lucide="refresh-cw"></i>The Operating Loop</span>
+        <h2>From signal to action in five disciplined stages</h2>
+        <p>Every operational decision moves through a verifiable pipeline — with human approval strictly required wherever money changes hands.</p>
       </div>
-      <div class="agent-showcase">
-        <div class="showcase-card reveal d1">
-          <div class="sc-icon"><i data-lucide="trending-up"></i></div>
-          <h3>Demand Intelligence</h3>
-          <p>Forecasts units per menu item with confidence ranges, explains the drivers and converts them into ingredient requirements.</p>
-          <div class="sc-tools"><span class="tool-chip">get_demand_forecast</span><span class="tool-chip">get_product_sales</span></div>
+
+      <div class="operating-loop">
+        <div class="loop-step reveal d1">
+          <div class="loop-step-num">Stage 01</div>
+          <div class="loop-icon"><i data-lucide="radar"></i></div>
+          <h4>Detect</h4>
+          <p>Continuous ingestion of live customer orders, kitchen status, stock movements, and vendor catalogs.</p>
         </div>
-        <div class="showcase-card teal reveal d2">
-          <div class="sc-icon"><i data-lucide="package-search"></i></div>
-          <h3>Inventory Intelligence</h3>
-          <p>Monitors stock against minimums, flags expiry risk and simulates the impact of each new order before it is accepted.</p>
-          <div class="sc-tools"><span class="tool-chip">get_inventory_status</span><span class="tool-chip">check_availability</span></div>
+
+        <div class="loop-step reveal d2">
+          <div class="loop-step-num">Stage 02</div>
+          <div class="loop-icon"><i data-lucide="line-chart"></i></div>
+          <h4>Analyze</h4>
+          <p>Demand models calculate tomorrow's dish sales and recipe explosion computes projected ingredient shortfalls.</p>
         </div>
-        <div class="showcase-card amber reveal d3">
-          <div class="sc-icon"><i data-lucide="truck"></i></div>
-          <h3>Procurement</h3>
-          <p>Compares suppliers on price, lead time and rating, then drafts purchase orders for owner approval.</p>
-          <div class="sc-tools"><span class="tool-chip">compare_suppliers</span><span class="tool-chip">create_purchase_order</span></div>
+
+        <div class="loop-step reveal d3">
+          <div class="loop-step-num">Stage 03</div>
+          <div class="loop-icon"><i data-lucide="calculator"></i></div>
+          <h4>Coordinate</h4>
+          <p>Procurement algorithms compare supplier quotes, lead times, and construct optimal draft purchase orders.</p>
         </div>
-        <div class="showcase-card violet reveal d4">
-          <div class="sc-icon"><i data-lucide="headset"></i></div>
-          <h3>Customer Service</h3>
-          <p>Answers menu questions, checks live availability and places orders within stock constraints.</p>
-          <div class="sc-tools"><span class="tool-chip">get_menu</span><span class="tool-chip">place_order</span></div>
+
+        <div class="loop-step gate reveal d4">
+          <span class="loop-gate-badge">Human Gate</span>
+          <div class="loop-step-num">Stage 04</div>
+          <div class="loop-icon"><i data-lucide="shield-check"></i></div>
+          <h4>Approve</h4>
+          <p>Managers review the order, supplier score, and financial commitment. Nothing is bought without explicit authorization.</p>
         </div>
-        <div class="showcase-card green ops reveal d5">
-          <span class="sc-badge">Coordinator</span>
-          <div class="sc-icon"><i data-lucide="workflow"></i></div>
-          <h3>Operations Manager</h3>
-          <p>Orchestrates the other agents, prioritises problems by business impact and writes your daily briefing. It holds the shared workflow state and ensures every step lands in the audit log — never acting outside authorized tools.</p>
-          <div class="sc-tools"><span class="tool-chip">get_financials</span><span class="tool-chip">get_recommendations</span><span class="tool-chip">create_purchase_order</span></div>
+
+        <div class="loop-step exec reveal d5">
+          <div class="loop-step-num">Stage 05</div>
+          <div class="loop-icon"><i data-lucide="check-check"></i></div>
+          <h4>Execute</h4>
+          <p>Approved purchase orders are transmitted to suppliers, inventory ledgers update, and kitchen prep queues adjust.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 6 · Live menu preview -->
-  <section class="section alt" id="live">
+  <!-- 6 · The 5 Coordinated Agents -->
+  <section class="section alt" id="agents">
     <div class="landing-wrap">
       <div class="section-head reveal">
-        <span class="kicker"><i data-lucide="radio"></i>Live from the workspace</span>
-        <h2>The demo canteen is running right now</h2>
-        <p>These items come from the seeded database through the public menu API — the same records the dashboard and POS use.</p>
+        <span class="kicker"><i data-lucide="cpu"></i>The Autonomous Team</span>
+        <h2>Five specialized agents with narrow jobs and real tools</h2>
+        <p>Not chatbots or generic prompt wrappers. Each agent operates against a strict tool whitelist in our LangGraph multi-agent architecture.</p>
       </div>
+
+      <div class="agent-system-wrap">
+        <!-- Central Coordinator Card -->
+        <div class="agent-coordinator-card reveal d1">
+          <div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+              <div class="sc-icon" style="margin-bottom:0;background:var(--primary-soft);color:var(--primary);border-color:rgba(200,86,46,0.25)"><i data-lucide="workflow"></i></div>
+              <div>
+                <h3 style="margin:0;font-size:18px">Operations Manager Agent</h3>
+                <span class="chip chip-primary" style="font-size:10px;margin-top:2px">Central Orchestrator · LangGraph</span>
+              </div>
+            </div>
+            <p style="margin-bottom:16px">The central orchestrator in our multi-agent architecture. Synthesizes cross-functional insights, prioritizes critical issues, compiles daily operations briefings, and coordinates state transitions across the other four specialized agents.</p>
+            <div class="sc-tools">
+              <span class="tool-chip">get_financials</span>
+              <span class="tool-chip">get_recommendations</span>
+              <span class="tool-chip">create_purchase_order</span>
+            </div>
+          </div>
+
+          <div class="coordinator-signal-box">
+            <div style="font-size:11px;font-weight:700;color:var(--heading);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px">
+              <i data-lucide="activity" style="width:12px;height:12px;display:inline-block;vertical-align:-1px;margin-right:4px;color:var(--teal)"></i>Live Orchestration Signals
+            </div>
+            <div class="coordinator-signal-row">
+              <span style="color:var(--muted)">Demand Intelligence</span>
+              <span style="font-weight:600;color:var(--heading)">Recipe yield exploded (186 orders)</span>
+            </div>
+            <div class="coordinator-signal-row">
+              <span style="color:var(--muted)">Inventory Intelligence</span>
+              <span style="font-weight:600;color:var(--amber)">Safety buffer warning (&lt; 25kg)</span>
+            </div>
+            <div class="coordinator-signal-row">
+              <span style="color:var(--muted)">Procurement Agent</span>
+              <span style="font-weight:600;color:var(--heading)">PO-2026-088 drafted (3 quotes scored)</span>
+            </div>
+            <div class="coordinator-signal-row">
+              <span style="color:var(--muted)">Customer Service</span>
+              <span style="font-weight:600;color:var(--teal)">Real-time allergen &amp; stock synced</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Specialized Agents Subgrid -->
+        <div class="agent-subgrid">
+          <div class="showcase-card reveal d2">
+            <div class="sc-icon"><i data-lucide="trending-up"></i></div>
+            <h3>Demand Intelligence Agent</h3>
+            <p>Forecasts menu item demand from historical sales, detects trends, and explodes expected orders into raw ingredient requirements.</p>
+            <div class="sc-tools">
+              <span class="tool-chip">get_demand_forecast</span>
+              <span class="tool-chip">get_product_sales</span>
+            </div>
+          </div>
+
+          <div class="showcase-card teal reveal d3">
+            <div class="sc-icon"><i data-lucide="package-search"></i></div>
+            <h3>Inventory Intelligence Agent</h3>
+            <p>Monitors stock safety thresholds, tracks batch shelf-life and expiration dates, and prevents service stockouts before rush hours.</p>
+            <div class="sc-tools">
+              <span class="tool-chip">get_inventory_status</span>
+              <span class="tool-chip">check_availability</span>
+            </div>
+          </div>
+
+          <div class="showcase-card amber reveal d4">
+            <div class="sc-icon"><i data-lucide="truck"></i></div>
+            <h3>Procurement Agent</h3>
+            <p>Scores suppliers across price, delivery lead time, and reliability metrics. Automatically constructs purchase orders for manager signoff.</p>
+            <div class="sc-tools">
+              <span class="tool-chip">compare_suppliers</span>
+              <span class="tool-chip">create_purchase_order</span>
+            </div>
+          </div>
+
+          <div class="showcase-card violet reveal d5">
+            <div class="sc-icon"><i data-lucide="headset"></i></div>
+            <h3>Customer Service Agent</h3>
+            <p>Guides campus diners through the menu, answers dietary inquiries, checks ingredient availability, and safely books customer pickup orders.</p>
+            <div class="sc-tools">
+              <span class="tool-chip">get_menu</span>
+              <span class="tool-chip">place_order</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · Dashboard Previews -->
+  <section class="section" id="dashboards">
+    <div class="landing-wrap">
+      <div class="section-head reveal">
+        <span class="kicker"><i data-lucide="layout"></i>Role-Specific Experiences</span>
+        <h2>Built for every stakeholder in your food business</h2>
+        <p>Clean, role-based consoles tailored specifically to the operational duties of each team member.</p>
+      </div>
+
+      <div class="dash-preview-grid">
+        <div class="dash-preview-card reveal d1">
+          <div class="dash-preview-head">
+            <div class="dash-preview-title"><i data-lucide="shield"></i> Admin Console</div>
+            <span class="chip chip-blue">System Control</span>
+          </div>
+          <p>Complete control over business operations, user account management, RBAC enforcement, AI provider settings, and end-to-end system audit logs.</p>
+          <div class="dash-preview-features">
+            <span><i data-lucide="check"></i> Granular role assignments (Admin, Manager, Staff, Customer)</span>
+            <span><i data-lucide="check"></i> System configuration &amp; AI orchestration controls</span>
+            <span><i data-lucide="check"></i> Immutable system audit logging</span>
+          </div>
+        </div>
+
+        <div class="dash-preview-card reveal d2">
+          <div class="dash-preview-head">
+            <div class="dash-preview-title"><i data-lucide="briefcase"></i> Manager Console</div>
+            <span class="chip chip-teal">Operations Hub</span>
+          </div>
+          <p>Executive performance overview, real-time revenue analytics, supplier performance evaluations, and the mandatory purchase order approval gate.</p>
+          <div class="dash-preview-features">
+            <span><i data-lucide="check"></i> Revenue, gross margin, and inventory valuation KPIs</span>
+            <span><i data-lucide="check"></i> One-click purchase order review and approval</span>
+            <span><i data-lucide="check"></i> Supplier catalog comparison and pricing histories</span>
+          </div>
+        </div>
+
+        <div class="dash-preview-card reveal d3">
+          <div class="dash-preview-head">
+            <div class="dash-preview-title"><i data-lucide="shopping-bag"></i> Staff Counter Console</div>
+            <span class="chip chip-amber">POS &amp; Kitchen</span>
+          </div>
+          <p>Streamlined point-of-sale interface for rush-hour counter service, live kitchen order progression, and fast ingredient availability lookups.</p>
+          <div class="dash-preview-features">
+            <span><i data-lucide="check"></i> Instant POS checkout with cash &amp; card support</span>
+            <span><i data-lucide="check"></i> Live order status transitions (Pending → Preparing → Ready)</span>
+            <span><i data-lucide="check"></i> Quick counter stock checks without opening full reports</span>
+          </div>
+        </div>
+
+        <div class="dash-preview-card reveal d4">
+          <div class="dash-preview-head">
+            <div class="dash-preview-title"><i data-lucide="utensils"></i> Customer Self-Service</div>
+            <span class="chip chip-green">Order Ahead</span>
+          </div>
+          <p>Campus diner interface for exploring today's fresh menu, viewing real-time dish availability, ordering ahead, and tracking pickup status.</p>
+          <div class="dash-preview-features">
+            <span><i data-lucide="check"></i> Live menu pricing and category browsing</span>
+            <span><i data-lucide="check"></i> Accurate sold-out indicators based on kitchen ingredients</span>
+            <span><i data-lucide="check"></i> Order history and real-time fulfillment status</span>
+          </div>
+        </div>
+
+        <div class="dash-preview-card full-width reveal d5">
+          <div class="dash-preview-head">
+            <div class="dash-preview-title"><i data-lucide="activity"></i> Agent Activity Center (Observability)</div>
+            <span class="chip chip-violet">Full Observability</span>
+          </div>
+          <p>A transparent window into the multi-agent system. View every agent trigger, reasoning trace, tool invocation, and execution timestamp — eliminating the AI black box.</p>
+          <div class="dash-preview-features" style="display:grid;grid-template-columns:repeat(3, 1fr);gap:10px">
+            <span><i data-lucide="check"></i> Real-time tool execution logs</span>
+            <span><i data-lucide="check"></i> Reasoning confidence &amp; evidence</span>
+            <span><i data-lucide="check"></i> Deterministic vs LLM trace labels</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 · Who It Is For -->
+  <section class="section alt" id="roles">
+    <div class="landing-wrap">
+      <div class="section-head reveal">
+        <span class="kicker"><i data-lucide="users"></i>Target Environments</span>
+        <h2>Built for high-volume, margin-sensitive food services</h2>
+        <p>Whether you manage campus dining halls or high-volume delivery kitchens, BizPilot automates back-of-house operations.</p>
+      </div>
+
+      <div class="audience-grid">
+        <div class="audience-card reveal d1">
+          <div class="audience-icon"><i data-lucide="graduation-cap"></i></div>
+          <h3>University Canteens</h3>
+          <p>Handles massive lunch surges, predictable class bell schedules, and tight student meal pricing with automated recipe prep lists.</p>
+        </div>
+
+        <div class="audience-card reveal d2">
+          <div class="audience-icon"><i data-lucide="coffee"></i></div>
+          <h3>Cafés &amp; Bakeries</h3>
+          <p>Manages short shelf-life dairy, artisanal baked goods, and morning coffee rushes while preventing costly perishable ingredient waste.</p>
+        </div>
+
+        <div class="audience-card reveal d3">
+          <div class="audience-icon"><i data-lucide="chef-hat"></i></div>
+          <h3>Cloud Kitchens</h3>
+          <p>Coordinates centralized inventory across virtual delivery brands, standardizes recipe costing, and streamlines bulk purchasing.</p>
+        </div>
+
+        <div class="audience-card reveal d4">
+          <div class="audience-icon"><i data-lucide="store"></i></div>
+          <h3>Multi-Counter Food Halls</h3>
+          <p>Consolidates supplier deliveries, standardizes stock intake, and provides central management with real-time financial transparency.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 · Live Menu Showcase -->
+  <section class="section" id="live">
+    <div class="landing-wrap">
+      <div class="section-head reveal">
+        <span class="kicker"><i data-lucide="radio"></i>Live from the Workspace</span>
+        <h2>Live Menu Preview</h2>
+        <p>Live menu items retrieved directly from the seeded database via the public menu API — the exact records powering our POS and customer ordering portals.</p>
+      </div>
+
       <div class="feature-grid" id="liveMenu" aria-live="polite">
         <div class="feature-card"><div class="skeleton sk-line w60"></div><div class="skeleton sk-line w80"></div></div>
         <div class="feature-card"><div class="skeleton sk-line w60"></div><div class="skeleton sk-line w80"></div></div>
@@ -232,106 +594,24 @@
     </div>
   </section>
 
-  <!-- 7 · Platform features -->
-  <section class="section" id="features">
-    <div class="landing-wrap">
-      <div class="section-head reveal">
-        <span class="kicker"><i data-lucide="layout-grid"></i>Platform</span>
-        <h2>Every module you'd wire together — already wired</h2>
-        <p>Ten functional modules share one database and one permission model. No mock dashboards, no buttons that do nothing.</p>
-      </div>
-      <div class="feature-grid">
-        <div class="feature-card reveal d1"><div class="f-icon"><i data-lucide="gauge"></i></div><h3>Executive dashboard</h3><p>Revenue, margin, stock value, wastage and tomorrow's demand in one view — all computed live.</p></div>
-        <div class="feature-card reveal d2"><div class="f-icon"><i data-lucide="shopping-cart"></i></div><h3>POS &amp; order flow</h3><p>A real order state machine with stock checks at creation and ingredient deduction on completion.</p></div>
-        <div class="feature-card reveal d3"><div class="f-icon"><i data-lucide="chef-hat"></i></div><h3>Menu &amp; recipes</h3><p>Products, categories and recipe ingredient quantities that drive costing and availability.</p></div>
-        <div class="feature-card reveal d1"><div class="f-icon"><i data-lucide="boxes"></i></div><h3>Smart inventory</h3><p>Every movement recorded with reason and cost. Expiry windows and low-stock alerts included.</p></div>
-        <div class="feature-card reveal d2"><div class="f-icon"><i data-lucide="file-signature"></i></div><h3>Procurement</h3><p>Draft, pending approval, ordered, received — with duplicate-order prevention built in.</p></div>
-        <div class="feature-card reveal d3"><div class="f-icon"><i data-lucide="handshake"></i></div><h3>Supplier intelligence</h3><p>Price catalogues compared with weighted scoring across price, lead time and reliability.</p></div>
-        <div class="feature-card reveal d1"><div class="f-icon"><i data-lucide="wallet"></i></div><h3>Finance</h3><p>Actuals and AI estimates are strictly separated and labelled throughout the ledger.</p></div>
-        <div class="feature-card reveal d2"><div class="f-icon"><i data-lucide="sparkles"></i></div><h3>AI insights</h3><p>Problem, evidence, reasoning, action, impact and confidence — accept, reject or defer each one.</p></div>
-        <div class="feature-card reveal d3"><div class="f-icon"><i data-lucide="file-down"></i></div><h3>Reports &amp; assistant</h3><p>CSV, Excel and PDF exports plus a grounded assistant that answers from authorized tools only.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 8 · Spotlight workflow -->
-  <section class="section alt" id="workflow">
-    <div class="landing-wrap">
-      <div class="spotlight">
-        <div class="sp-copy reveal">
-          <span class="kicker" style="display:inline-flex;align-items:center;gap:7px;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--primary);margin-bottom:14px">
-            <i data-lucide="route"></i>Flagship workflow
-          </span>
-          <h2>From forecast to purchase order, without a single spreadsheet</h2>
-          <p>When the Demand Agent predicts a busy day, the workflow fans out automatically: stock is checked, shortages appear and the Procurement Agent prepares an owner-ready purchase order.</p>
-          <div class="sp-points">
-            <div class="sp-point"><span class="ck"><i data-lucide="check"></i></span><div><b>Forecast → requirements.</b> <span>Predicted units become ingredient quantities through real recipes.</span></div></div>
-            <div class="sp-point"><span class="ck"><i data-lucide="check"></i></span><div><b>Shortage detection.</b> <span>Only genuine shortfalls continue to sourcing.</span></div></div>
-            <div class="sp-point"><span class="ck"><i data-lucide="check"></i></span><div><b>Scored sourcing.</b> <span>Price 60%, lead time 25%, rating 15% — with reasoning shown.</span></div></div>
-            <div class="sp-point"><span class="ck"><i data-lucide="shield-check"></i></span><div><b>Human approval.</b> <span>Nothing is ordered until the owner approves; duplicates are blocked.</span></div></div>
-          </div>
-        </div>
-        <div class="flow-card reveal d2">
-          <div class="flow-step">
-            <span class="fs-icon"><i data-lucide="trending-up"></i></span>
-            <div class="fs-body"><b>Demand Agent forecasts</b><span>Per-item predictions with confidence ranges</span></div>
-            <span class="chip chip-blue fs-tag">Detect</span>
-          </div>
-          <div class="flow-step teal">
-            <span class="fs-icon"><i data-lucide="package-search"></i></span>
-            <div class="fs-body"><b>Inventory Agent checks stock</b><span>Requirements against live ingredient levels</span></div>
-            <span class="chip chip-teal fs-tag">Analyse</span>
-          </div>
-          <div class="flow-step amber">
-            <span class="fs-icon"><i data-lucide="truck"></i></span>
-            <div class="fs-body"><b>Procurement Agent sources</b><span>Weighted supplier comparison and PO draft</span></div>
-            <span class="chip chip-amber fs-tag">Decide</span>
-          </div>
-          <div class="flow-step green">
-            <span class="fs-icon"><i data-lucide="check-check"></i></span>
-            <div class="fs-body"><b>Owner approves · stock received</b><span>Approval closes the workflow and updates inventory</span></div>
-            <span class="chip chip-green fs-tag">Execute</span>
-          </div>
-          <div class="flow-note"><i data-lucide="info"></i> Every decision above is visible in the Agent Activity Center with the exact tool, timestamp and outcome.</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 9 · Security -->
-  <section class="section" id="security">
-    <div class="landing-wrap">
-      <div class="section-head reveal">
-        <span class="kicker"><i data-lucide="shield-check"></i>Governance</span>
-        <h2>AI with guardrails, not blind trust</h2>
-        <p>Autonomy is only useful when it is bounded. BizPilot enforces those bounds in the backend, not in prompts.</p>
-      </div>
-      <div class="security-grid">
-        <div class="sec-card reveal d1"><div class="s-icon"><i data-lucide="users"></i></div><h4>Role-based access</h4><p>Admin, manager, staff and customer roles enforced by the API with hashed credentials and session tokens.</p></div>
-        <div class="sec-card reveal d2"><div class="s-icon"><i data-lucide="wrench"></i></div><h4>Authorized tools only</h4><p>Agents call a whitelisted tool registry. No unrestricted SQL, no filesystem access.</p></div>
-        <div class="sec-card reveal d3"><div class="s-icon"><i data-lucide="badge-check"></i></div><h4>Human approval</h4><p>Purchases and payments require an explicit decision from an authorized person.</p></div>
-        <div class="sec-card reveal d4"><div class="s-icon"><i data-lucide="cpu"></i></div><h4>Honest AI labelling</h4><p>Without an API key, deterministic demo intelligence is clearly labelled — never passed off as a live model.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 10 · Metrics + CTA + footer -->
-  <section class="section" style="padding-top:20px">
+  <!-- 10 · Metrics + Final CTA + Footer -->
+  <section class="section alt" style="padding-top:40px">
     <div class="landing-wrap">
       <div class="metrics-band reveal">
-        <div class="m"><b>5</b><span>Specialised agents sharing workflow state</span></div>
+        <div class="m"><b>5</b><span>Specialized agents sharing workflow state</span></div>
         <div class="m"><b>26</b><span>Normalized database entities with full audit trails</span></div>
-        <div class="m"><b>3</b><span>Mandatory end-to-end workflows, all functional</span></div>
-        <div class="m"><b>100%</b><span>Financially sensitive actions require approval</span></div>
+        <div class="m"><b>3</b><span>Functional end-to-end multi-agent workflows</span></div>
+        <div class="m"><b>100%</b><span>Financial actions require human signoff</span></div>
       </div>
 
       <div class="cta-band">
         <div class="cta-card reveal">
-          <h2>See what an autonomous canteen looks like</h2>
-          <p>Sign in to the seeded demo workspace. Explore dashboards, run a real agent workflow and approve a purchase order — end to end.</p>
+          <h2>Experience Autonomous Food Operations</h2>
+          <p>Sign in to the evaluation workspace. Inspect live dashboards, run agent workflows, and test purchase order approvals end-to-end.</p>
           <div class="actions">
-            <a class="btn btn-primary" href="/login?portal=customer">Get Started <i data-lucide="arrow-right"></i></a>
-            <a class="btn btn-outline" href="/api/docs" target="_blank" rel="noopener">API documentation</a>
+            <a class="btn btn-primary" href="/login?portal=customer">Open Customer Portal <i data-lucide="arrow-right"></i></a>
+            <a class="btn btn-outline" href="/login?portal=staff">Staff Counter</a>
+            <a class="btn btn-outline" href="/login?portal=management">Management Portal</a>
           </div>
         </div>
       </div>
@@ -342,29 +622,31 @@
     <div class="footer-inner">
       <div class="footer-brand">
         <div style="display:flex;align-items:center;gap:10px">
-          <div class="brand-logo" style="width:32px;height:32px;border-radius:10px"><i data-lucide="sparkles"></i></div>
+          <div class="brand-logo" style="width:32px;height:32px;border-radius:10px"><i data-lucide="compass"></i></div>
           <b style="font-family:var(--font-head);font-size:16px;color:var(--heading)">BizPilot</b>
         </div>
-        <p>An autonomous AI business operations manager for university canteens and food businesses. Built to decide with evidence — and defer to people on money.</p>
+        <p>An autonomous AI business operations manager for university canteens and food businesses. Built to decide with evidence — and defer to humans on money.</p>
       </div>
       <div class="footer-links">
         <div>
           <h5>Product</h5>
+          <a href="#overview">Overview</a>
+          <a href="#challenges">Challenges</a>
+          <a href="#features">Features</a>
           <a href="#agents">Agents</a>
-          <a href="#features">Platform</a>
-          <a href="#workflow">Workflows</a>
-          <a href="#security">Security</a>
+          <a href="#dashboards">Dashboards</a>
         </div>
         <div>
-          <h5>Start</h5>
-          <a href="/login">Sign in</a>
-          <a href="/dashboard">Dashboard</a>
-          <a href="/api/docs" target="_blank" rel="noopener">API docs</a>
+          <h5>Access Portals</h5>
+          <a href="/login?portal=customer">Customer Portal</a>
+          <a href="/login?portal=staff">Staff Counter</a>
+          <a href="/login?portal=management">Management</a>
+          <a href="/api/docs" target="_blank" rel="noopener">API Documentation</a>
         </div>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© <span id="year">2026</span> BizPilot · Demo workspace for evaluation</span>
+      <span>© <span id="year">2026</span> BizPilot · University Canteen Operations Console</span>
       <span>Simulated intelligence is always labelled. Your data stays in your database.</span>
     </div>
   </footer>

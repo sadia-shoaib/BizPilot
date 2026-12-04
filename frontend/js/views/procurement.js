@@ -15,7 +15,7 @@
         '<div class="page-head"><div><h2>Procurement</h2>' +
         '<div class="sub">The Procurement Agent drafts orders from shortages — nothing is purchased until the owner approves.</div></div>' +
         '<div class="actions">' +
-        '<button class="btn btn-outline btn-sm" id="runSourcing">' + UI.icon("sparkles") + "AI sourcing run</button>" +
+        '<button class="btn btn-outline btn-sm" id="runSourcing">' + UI.icon("cpu") + "AI sourcing run</button>" +
         (App.canManage ? '<button class="btn btn-primary btn-sm" id="newPO">' + UI.icon("plus") + "New purchase order</button>" : "") +
         "</div></div>" +
         '<div class="grid grid-4" id="poStats">' + UI.skeletonCards(4, 100) + "</div>" +
