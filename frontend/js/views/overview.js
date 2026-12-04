@@ -678,7 +678,7 @@
       const prompt = data.ai_assistant_prompt;
 
       const loyaltyCard =
-        '<div class="card" style="padding:18px 24px;background:linear-gradient(135deg, var(--card-bg) 0%, rgba(37,99,235,0.06) 100%);border-left:4px solid var(--primary)">' +
+        '<div class="card" style="padding:18px 24px;background:var(--surface);border-left:4px solid var(--primary)">' +
         '<div class="flex items-center justify-between wrap gap-16">' +
         '<div><div class="tiny muted uppercase strong">BizPilot Rewards Member</div>' +
         '<h2 style="margin:4px 0">' + UI.esc(loyalty.customer_name) + '</h2>' +

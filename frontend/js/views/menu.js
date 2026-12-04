@@ -350,7 +350,7 @@
           const margin = p.price > 0 ? ((p.price - p.cost_price) / p.price) * 100 : 0;
           return (
             '<div class="card hoverable" style="overflow:hidden">' +
-            '<div style="height:120px;background:linear-gradient(135deg,rgba(37,99,235,.10),rgba(13,148,136,.14));display:flex;align-items:center;justify-content:center;position:relative">' +
+            '<div style="height:120px;background:var(--surface-2);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center;position:relative">' +
             (p.image_url
               ? '<img src="' + UI.esc(p.image_url) + '" alt="" style="width:100%;height:100%;object-fit:cover">'
               : '<span style="color:var(--primary);opacity:.8">' + UI.icon(dishIcon(p.name)) + "</span>") +
