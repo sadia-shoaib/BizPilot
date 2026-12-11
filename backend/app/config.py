@@ -11,6 +11,26 @@ BACKEND_DIR = Path(__file__).resolve().parent.parent
 PROJECT_DIR = BACKEND_DIR.parent
 
 
+def _normalize_database_url(url: str) -> str:
+    # SQLAlchemy 2 no longer accepts the legacy postgres:// scheme used by some providers.
+    if url.startswith("postgres://"):
+        return "postgresql://" + url[len("postgres://"):]
+    return url
+
+
+def _default_database_url() -> str:
+    # DATABASE_URL wins when set (pydantic also reads it); POSTGRES_URL is the name
+    # injected by the Vercel Postgres/Neon integration.
+    for key in ("DATABASE_URL", "POSTGRES_URL"):
+        url = os.environ.get(key)
+        if url:
+            return _normalize_database_url(url)
+    # Serverless platforms (e.g. Vercel) mount the bundle read-only; SQLite must live in /tmp.
+    if os.environ.get("VERCEL"):
+        return "sqlite:////tmp/bizpilot.db"
+    return f"sqlite:///{(BACKEND_DIR / 'bizpilot.db').as_posix()}"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=(BACKEND_DIR / ".env", PROJECT_DIR / ".env"),
@@ -24,11 +44,7 @@ class Settings(BaseSettings):
     api_prefix: str = "/api"
 
     # Serverless platforms (e.g. Vercel) mount the bundle read-only; SQLite must live in /tmp.
-    database_url: str = (
-        "sqlite:////tmp/bizpilot.db"
-        if os.environ.get("VERCEL")
-        else f"sqlite:///{(BACKEND_DIR / 'bizpilot.db').as_posix()}"
-    )
+    database_url: str = _default_database_url()
     seed_on_startup: bool = True
 
     jwt_secret: str = "change-me-in-production-6f2b1c9a7e"
