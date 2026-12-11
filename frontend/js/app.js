@@ -84,16 +84,17 @@
       return;
     }
     try {
+      const me = await Api.get("/api/auth/me");
+      state.user = me;
+      const isCustomer = !me.role || me.role.name === "customer";
       const results = await Promise.all([
-        Api.get("/api/auth/me"),
         Api.get("/api/ai/status"),
-        Api.get("/api/system/info").catch(() => null),
-        Api.get("/api/settings").catch(() => ({ settings: {} })),
+        isCustomer ? null : Api.get("/api/system/info").catch(() => null),
+        isCustomer ? { settings: {} } : Api.get("/api/settings").catch(() => ({ settings: {} })),
       ]);
-      state.user = results[0];
-      state.aiStatus = results[1];
-      state.systemInfo = results[2];
-      state.settings = results[3].settings || {};
+      state.aiStatus = results[0];
+      state.systemInfo = results[1];
+      state.settings = results[2].settings || {};
       Api.updateUser(state.user);
     } catch (err) {
       if (err.status === 401) return;

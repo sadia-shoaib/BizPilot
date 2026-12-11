@@ -73,7 +73,7 @@
           box.innerHTML = UI.emptyState({
             icon: "inbox",
             title: "No pending requests",
-            text: "New customer sign-ups will appear here for your approval.",
+            text: "New staff sign-ups will appear here for your approval.",
           });
           UI.refreshIcons();
           return;
